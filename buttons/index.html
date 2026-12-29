@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Botones · 点击效果</title>
+<style>
+  @font-face {
+    font-family: "XCharter";
+    src: url("assets/fonts/XCharter-Roman.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "XCharter";
+    src: url("assets/fonts/XCharter-Bold.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100%;
+    background: #fff;
+    color: #000;
+    font-family: "XCharter", serif;
+    font-synthesis: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stage {
+    width: min(360px, 100%);
+    margin: 0 auto;
+    padding: 28px 16px 48px;
+  }
+
+  h2 {
+    margin: 28px 0 4px;
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .stage h2:first-child { margin-top: 8px; }
+  .hint {
+    margin: 0 0 14px;
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #666;
+  }
+  .group { display: flex; flex-direction: column; gap: 12px; }
+
+  .btn {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 52px;
+    border: 0;
+    border-radius: 30px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+    font: 700 18px/1.4 "XCharter", serif;
+    color: #000;
+    background: #2eafff;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .btn > * { position: relative; z-index: 1; }
+  .btn svg { display: block; flex: none; }
+  .btn.stroke { background: #fff; border: 0.5px solid #000; }
+  .btn.next {
+    color: #fff;
+    background: #000;
+    padding: 0;
+  }
+  .btn .arrow {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    width: 40px;
+    height: 40px;
+    z-index: 3;
+  }
+
+  .ink {
+    position: absolute;
+    z-index: 2;
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: 0.55;
+    pointer-events: none;
+    background: #fff;
+    transition: transform 360ms cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  .btn.next .ink { background: #fff; opacity: 0.22; }
+  .btn.stroke .ink { background: #c8c8c8; opacity: 0.15; }
+  .ink.show { transform: scale(1); }
+  .ink.out {
+    transition: transform 360ms cubic-bezier(0.2, 0, 0.2, 1), opacity 160ms linear;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <h2>水波纹</h2>
+    <p class="hint">从按钮中心扩开。描边和黑色按钮的波纹更淡。</p>
+    <div class="group ripple">
+      <button class="btn" type="button">
+        <img src="assets/buttons/whatsapp.svg" width="24" height="24" alt="">
+        Continuar con WhatsApp
+      </button>
+      <button class="btn stroke" type="button">
+        <img src="assets/buttons/phone.svg" width="24" height="24" alt="">
+        Otro número
+      </button>
+      <button class="btn next" type="button">
+        Siguiente
+        <img class="arrow" src="assets/buttons/arrow.svg" width="40" height="40" alt="">
+      </button>
+    </div>
+  </div>
+<script>
+(function () {
+  document.querySelectorAll(".ripple .btn").forEach((btn) => {
+    btn.addEventListener("pointerdown", (event) => {
+      if (event.button != null && event.button !== 0) return;
+      const box = btn.getBoundingClientRect();
+      const x = box.width / 2;
+      const y = box.height / 2;
+      const radius = Math.hypot(x, y);
+      const ink = document.createElement("span");
+      ink.className = "ink";
+      ink.style.width = ink.style.height = radius * 2 + "px";
+      ink.style.left = x - radius + "px";
+      ink.style.top = y - radius + "px";
+      btn.appendChild(ink);
+      void ink.offsetWidth;
+      ink.classList.add("show");
+      const release = () => {
+        ink.classList.add("out");
+        setTimeout(() => ink.remove(), 420);
+      };
+      window.addEventListener("pointerup", release, { once: true });
+      window.addEventListener("pointercancel", release, { once: true });
+    });
+  });
+})();
+</script>
+</body>
+</html>

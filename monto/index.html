@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monto · Argentina</title>
+<style>
+  @font-face {
+    font-family: "XCharter";
+    src: url("assets/fonts/XCharter-Roman.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "XCharter";
+    src: url("assets/fonts/XCharter-Bold.otf") format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: block;
+  }
+  :root {
+    --bg: #eee;
+    --card: #fafafa;
+    --ink: #000;
+    --muted: #666;
+    --line: rgba(0, 0, 0, 0.06);
+    --blue: #2eafff;
+    --yellow: #fef60a;
+    --serif: "XCharter", serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { overscroll-behavior: none; }
+  body {
+    min-height: 100%;
+    background: #d0d0d0;
+    font-family: var(--serif);
+    font-synthesis: none;
+    color: var(--ink);
+  }
+
+  .stage {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px 36px;
+    gap: 18px;
+  }
+
+  .phone {
+    position: relative;
+    width: 360px;
+    height: 800px;
+    background: var(--bg);
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input { font-family: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; font-weight: 400; }
+  img { display: block; }
+
+  .status {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 14px 0 16px;
+    gap: 6px;
+  }
+  .status .time { font-size: 14px; font-weight: 700; line-height: 14px; margin-left: 2px; }
+  .signal { width: 11px; height: 9px; transform: rotate(180deg); }
+  .dot { width: 10px; height: 10px; }
+  .battery {
+    width: 22px;
+    height: 10px;
+    border: 1px solid #000;
+    border-radius: 2.5px;
+    position: relative;
+    margin-left: 1px;
+  }
+  .battery i {
+    position: absolute;
+    left: 1.5px;
+    top: 1.5px;
+    bottom: 1.5px;
+    width: 12.5px;
+    background: #000;
+    border-radius: 1px;
+  }
+  .battery::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 2.5px;
+    width: 1.5px;
+    height: 4px;
+    background: #000;
+    border-radius: 0 1px 1px 0;
+  }
+
+  .nav {
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+  }
+  .back img { width: 28px; height: 28px; }
+  .back:active img { transform: scale(0.92); }
+
+  .monto {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+
+  .amount-block {
+    position: relative;
+    height: 67px;
+    margin-top: 0;
+  }
+  .amount-window {
+    position: relative;
+    height: 67px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    cursor: text;
+  }
+  .odometer {
+    display: flex;
+    height: 67px;
+    font-size: 48px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .col {
+    position: relative;
+    width: 0.66em;
+    height: 67px;
+    overflow: hidden;
+  }
+  .reel {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+  }
+  .reel span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 67px;
+  }
+  .sep {
+    width: 0.32em;
+    height: 67px;
+    line-height: 62px;
+    text-align: center;
+  }
+  .fixed {
+    width: 0.66em;
+    height: 67px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .amount-input {
+    display: none;
+    width: 100%;
+    height: 67px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    text-align: center;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 67px;
+    letter-spacing: 0;
+    padding: 0;
+    caret-color: transparent;
+  }
+  .amount-input::selection { background: transparent; }
+  .edit-caret {
+    display: none;
+    position: absolute;
+    top: 12px;
+    width: 1.5px;
+    height: 44px;
+    margin-left: -1px;
+    background: #000;
+    pointer-events: none;
+    z-index: 2;
+    animation: caret-blink 1.05s steps(1) infinite;
+  }
+  @keyframes caret-blink { 50% { opacity: 0; } }
+  .phone.editing .amount-input {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background: transparent;
+    z-index: 3;
+  }
+  .phone.editing .amount-window { display: flex; }
+  .phone.editing .edit-caret { display: block; }
+  .col.picked,
+  .fixed.picked { background: rgba(46, 175, 255, 0.24); }
+  .pen {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    z-index: 4;
+  }
+  .pen img { width: 18px; height: 18px; }
+  .pen:active { transform: scale(0.9); }
+
+  .amount-block.shake { animation: shake 0.32s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+  }
+
+  .ruler {
+    position: relative;
+    height: 26px;
+    margin-top: 2px;
+    touch-action: none;
+    cursor: ew-resize;
+  }
+  .ruler::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -10px;
+    bottom: -18px;
+  }
+  .ruler-view {
+    position: relative;
+    width: 322px;
+    height: 26px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .strip {
+    position: absolute;
+    left: 0;
+    top: 7px;
+    height: 8px;
+    will-change: transform;
+  }
+  .tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 8px;
+    margin-left: -0.5px;
+    background: #212121;
+    border-radius: 1px;
+    transform-origin: center center;
+    transition: transform 0.16s linear, opacity 0.16s linear;
+  }
+  .needle {
+    position: absolute;
+    left: 160px;
+    top: 0;
+    width: 2px;
+    height: 26px;
+    pointer-events: none;
+  }
+  .stem {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 2px;
+    height: 17px;
+    overflow: visible;
+    transform-origin: center center;
+    transition: transform 0.08s ease-out;
+  }
+  .needle.detent .stem { transform: scaleY(1.06); }
+  #hapticSwitch {
+    position: absolute;
+    left: 0;
+    top: -10px;
+    z-index: 4;
+    width: 100%;
+    height: 54px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    appearance: auto;
+    -webkit-appearance: auto;
+    touch-action: none;
+    pointer-events: auto;
+  }
+  .tri {
+    position: absolute;
+    left: -3px;
+    top: 20px;
+    width: 8px;
+    height: 6px;
+  }
+  .next {
+    position: absolute;
+    left: 16px;
+    width: 328px;
+    height: 52px;
+    border-radius: 30px;
+    background: #000;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    z-index: 2;
+    top: 237px;
+    transition: top 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease;
+  }
+  .phone.screen-quote .next { top: 680px; }
+  .next:active { transform: scale(0.985); }
+  .next .arrow {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    width: 40px;
+    height: 40px;
+  }
+  @media (hover: hover) {
+    .next:hover { filter: brightness(1.12); }
+  }
+
+  .quote {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 221px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    opacity: 0;
+    transform: translateY(18px);
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .phone.screen-quote .quote {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(236, 236, 236, 0.74);
+  }
+
+  .plazo-head {
+    width: 100%;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px 0 16px;
+    gap: 8px;
+    text-align: left;
+  }
+  .plazo-head .name { font-size: 14px; line-height: 1.4; }
+  .plazo-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .plazo-card.open .plazo-body { grid-template-rows: 1fr; }
+  .plazo-body-inner { overflow: hidden; }
+  .options {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 12px;
+  }
+  .term {
+    flex: 1;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  .term .pair {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+  }
+  .term .n { font-size: 24px; font-weight: 700; line-height: 1.4; }
+  .term .u { font-size: 14px; line-height: 1.4; }
+  .term.on { background: var(--yellow); }
+  .term:active { transform: scale(0.97); }
+  @media (hover: hover) {
+    .term:not(.on):hover { background: #e6e6e6; }
+  }
+
+  .row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 12px 12px 16px;
+    text-align: left;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .title { font-size: 14px; line-height: 1.4; }
+  .sub { font-size: 12px; line-height: 1.4; color: var(--muted); margin-top: 2px; }
+  .destino-copy {
+    font-size: 14px;
+    line-height: 1.4;
+    max-width: 108px;
+  }
+  .slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-height: 22px;
+  }
+  .slot-plazo { min-width: 78px; }
+  .slot-account { min-width: 92px; }
+  .slot-destino { min-width: 96px; }
+  .slot-total, .slot-tax { min-width: 64px; }
+  .val {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: opacity 0.18s ease;
+  }
+  .val.money { font-size: 12px; color: var(--muted); }
+  .val.money.plain { font-weight: 400; }
+  .val.link { color: var(--blue); }
+  .bank { width: 24px; height: 24px; transition: opacity 0.18s ease; }
+  .chev { width: 16px; height: 16px; flex: none; transform: scaleX(-1); }
+  .spinner {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .divider { height: 1px; background: var(--line); margin: 0 16px; }
+
+  .totals .row { padding-top: 6px; padding-bottom: 6px; }
+  .totals { padding: 8px 0; }
+
+  .phone.is-loading .slot-total .val,
+  .phone.is-loading .slot-tax .val { opacity: 0; }
+  .phone.is-loading .slot-total .spinner { opacity: 1; animation: spin 0.7s linear infinite; }
+
+  .phone.is-loading[data-load="amount"] .plazo-card:not(.open) .slot-plazo .val,
+  .phone.is-loading[data-load="amount"] .slot-account .val,
+  .phone.is-loading[data-load="amount"] .slot-account .bank,
+  .phone.is-loading[data-load="amount"] .slot-destino .val { opacity: 0; }
+
+  .phone.is-loading[data-load="amount"] .plazo-card:not(.open) .slot-plazo .spinner,
+  .phone.is-loading[data-load="amount"] .slot-account .spinner,
+  .phone.is-loading[data-load="amount"] .slot-destino .spinner {
+    opacity: 1;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .row.shake { animation: shake 0.36s ease; }
+
+  .sysnav {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 360px;
+    height: 48px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.38);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+    z-index: 5;
+  }
+  .mask.show { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fafafa;
+    border-radius: 18px 18px 0 0;
+    transform: translateY(110%);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 6;
+    padding: 10px 16px 28px;
+  }
+  .mask.show + .sheet,
+  .sheet.show { transform: translateY(0); }
+  .grab {
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: #ddd;
+    margin: 2px auto 12px;
+  }
+  .sheet h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    line-height: 1.4;
+  }
+  .opt {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid #fff;
+    box-shadow: 0 2px 4px rgba(236, 236, 236, 0.74);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: left;
+  }
+  .opt.on { background: var(--yellow); }
+  .opt:active { transform: scale(0.99); }
+  .opt small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .sheet p.note { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .sheet .ok {
+    margin-top: 8px;
+    width: 100%;
+    height: 48px;
+    border-radius: 30px;
+    background: #000;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .toast {
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    bottom: 128px;
+    background: #000;
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 4;
+  }
+  .toast.show { opacity: 1; transform: none; }
+
+  .caption {
+    max-width: 440px;
+    margin: 0;
+    text-align: center;
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #333;
+  }
+
+  .workspace {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+  .amounts {
+    display: none;
+    width: 340px;
+    padding: 22px 18px 16px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  body.show-tiers .amounts { display: block; }
+  .unit-switch {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .unit-switch a {
+    flex: 1;
+    height: 36px;
+    border-radius: 8px;
+    background: #f4f4f4;
+    color: #111;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 36px;
+    text-align: center;
+    text-decoration: none;
+  }
+  .unit-switch a.on { background: #111; color: #fff; }
+  .amounts h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+  .amounts .unit-note {
+    margin: 4px 0 16px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #888;
+  }
+  .tier-group { margin-bottom: 14px; }
+  .tier-group p {
+    margin: 0 0 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #999;
+  }
+  .tier-list { display: flex; flex-direction: column; gap: 8px; }
+  .tier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f4f4f4;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+  .tier small {
+    font-size: 13px;
+    font-weight: 400;
+    color: #888;
+  }
+  .tier.on { background: #111; color: #fff; }
+  .tier.on small { color: rgba(255, 255, 255, 0.72); }
+
+  @media (max-height: 900px) {
+    .stage { justify-content: flex-start; }
+    .phone { transform: scale(0.9); transform-origin: top center; margin-bottom: -80px; }
+  }
+
+  @media (max-width: 520px) {
+    body { background: #cfcfcf; touch-action: manipulation; }
+    .stage {
+      min-height: 100dvh;
+      justify-content: flex-start;
+      padding: max(8px, env(safe-area-inset-top)) 0 0;
+      gap: 0;
+    }
+    .caption { display: none; }
+    .phone {
+      transform: scale(min(1, (100dvh - 16px) / 800));
+      transform-origin: top center;
+      margin-bottom: calc(800px * (min(1, (100dvh - 16px) / 800) - 1));
+    }
+    body.show-tiers .workspace {
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+    body.show-tiers .amounts {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 12px 16px;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.show-tiers .tier-list {
+      flex-direction: row;
+      overflow-x: auto;
+    }
+    body.show-tiers .tier { width: auto; flex: 0 0 auto; gap: 10px; }
+    body.show-tiers .phone {
+      transform: scale(min(1, (100dvh - 132px) / 800));
+      margin-bottom: calc(800px * (min(1, (100dvh - 132px) / 800) - 1));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="workspace">
+    <div class="phone screen-amount" id="phone" data-screen="amount" data-amount="300000">
+      <header class="status">
+        <img class="signal" src="assets/signal.svg" width="11" height="9" alt="">
+        <img class="dot" src="assets/status-dot.svg" width="10" height="10" alt="">
+        <span class="battery" aria-hidden="true"><i></i></span>
+        <span class="time">12:30</span>
+      </header>
+
+      <div class="nav">
+        <button class="back" id="back" type="button" aria-label="Volver">
+          <img src="assets/back.svg" width="28" height="28" alt="">
+        </button>
+      </div>
+
+      <div class="monto">Monto($)</div>
+      <div class="amount-block" id="amountBlock">
+        <div class="amount-window" id="amountWindow" aria-hidden="true"></div>
+        <span class="edit-caret" id="editCaret"></span>
+        <input class="amount-input" id="amountInput" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Monto">
+        <button class="pen" id="pen" type="button" aria-label="Editar monto">
+          <img src="assets/pen.svg" width="18" height="18" alt="">
+        </button>
+      </div>
+
+      <div class="ruler" id="ruler">
+        <div class="ruler-view">
+          <div class="strip" id="strip"></div>
+          <div class="needle" id="needle">
+            <svg class="stem" viewBox="0 0 2 17" width="2" height="17" aria-hidden="true">
+              <line x1="1" y1="1" x2="1" y2="16" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <svg class="tri" viewBox="0 0 8 6" width="8" height="6" aria-hidden="true">
+              <path d="M3.13 1.2C3.52 0.53 4.48 0.53 4.87 1.2L6.6 4.2C6.98 4.87 6.5 5.7 5.73 5.7H2.27C1.5 5.7 1.02 4.87 1.4 4.2L3.13 1.2Z" fill="#000"/>
+            </svg>
+          </div>
+        </div>
+        <input id="hapticSwitch" type="checkbox" switch aria-hidden="true" tabindex="-1">
+      </div>
+      <button class="next" id="next" type="button">
+        Siguiente
+        <img class="arrow" src="assets/arrow-btn.svg" width="40" height="40" alt="">
+      </button>
+
+      <section class="quote" id="quote" aria-hidden="true">
+        <div class="card plazo-card" id="plazoCard">
+          <button class="plazo-head" id="plazoToggle" type="button">
+            <span class="name">Plazo</span>
+            <span class="grow"></span>
+            <span class="slot slot-plazo">
+              <span class="val" id="plazoVal">1 cuotas</span>
+              <img class="spinner" src="assets/spinner.svg" width="12" height="12" alt="">
+            </span>
+            <img class="chev" src="assets/chevron.svg" width="16" height="16" alt="">
+          </button>
+          <div class="plazo-body">
+            <div class="plazo-body-inner">
+              <div class="options" id="options">
+                <button class="term on" type="button" data-n="1"><span class="pair"><span class="n">1</span><span class="u">cuotas</span></span></button>
+                <button class="term" type="button" data-n="3"><span class="pair"><span class="n">3</span><span class="u">cuotas</span></span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <button class="row" id="accountRow" type="button">
+            <span class="grow">
+              <span class="title">Cuenta de cobro</span>
+              <span class="sub">Banco Galicia</span>
+            </span>
+            <span class="slot slot-account">
+              <img class="bank" src="assets/bank.svg" width="24" height="24" alt="">
+              <span class="val">**1234</span>
+              <img class="spinner" src="assets/spinner.svg" width="12" height="12" alt="">
+            </span>
+            <img class="chev" src="assets/chevron.svg" width="16" height="16" alt="">
+          </button>
+          <div class="divider"></div>
+          <button class="row" id="destinoRow" type="button">
+            <span class="destino-copy">Destino del préstamo</span>
+            <span class="grow"></span>
+            <span class="slot slot-destino">
+              <span class="val link" id="destinoVal">seleccione</span>
+              <img class="spinner" src="assets/spinner.svg" width="12" height="12" alt="">
+            </span>
+            <img class="chev" src="assets/chevron.svg" width="16" height="16" alt="">
+          </button>
+        </div>
+
+        <div class="card totals">
+          <button class="row" id="totalRow" type="button">
+            <span class="grow title" style="font-size:12px;color:#666;font-weight:400">Total a devolve</span>
+            <span class="slot slot-total">
+              <span class="val money" id="totalVal">$16.424</span>
+              <img class="spinner" src="assets/spinner.svg" width="12" height="12" alt="">
+            </span>
+            <img class="chev" src="assets/chevron.svg" width="16" height="16" alt="">
+          </button>
+          <button class="row" id="taxRow" type="button">
+            <span class="grow title" style="font-size:12px;color:#666;font-weight:400">Impuestos totales</span>
+            <span class="slot slot-tax">
+              <span class="val money plain" id="taxVal">$3.449</span>
+            </span>
+            <img class="chev" src="assets/chevron.svg" width="16" height="16" alt="">
+          </button>
+        </div>
+      </section>
+
+      <div class="toast" id="toast"></div>
+      <div class="mask" id="mask"></div>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+      <img class="sysnav" src="assets/nav.svg" width="360" height="48" alt="">
+    </div>
+    <aside class="amounts" id="amounts" hidden></aside>
+    </div>
+
+    <p class="caption">进入页面时金额停在最大值。拖动刻度时，金额按每一位分别滚动；滑到两端会缓缓停住。点右侧铅笔输入金额，刻度会跟着滑过去。点 Siguiente 进入试算后再改金额，下面的内容保留，只把要重算的数字换成转圈。点 Plazo 展开分期，选中不同期数后收起；不换期数就保持展开。</p>
+  </div>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const unit = params.get('unit') === 'wan' ? 'qian' : params.get('unit');
+  const requested = Number(params.get('step'));
+  const STEP_SET = [1000, 5000, 10000, 50000];
+  const extended = unit === 'wan' || unit === 'qian' || STEP_SET.indexOf(requested) !== -1;
+  let MIN = 50000;
+  let MAX = extended ? 3000000 : 300000;
+  const STEP = !extended
+    ? 5000
+    : STEP_SET.indexOf(requested) !== -1
+      ? requested
+      : 10000;
+  const RATE_BASE = 300000;
+  let STEPS = (MAX - MIN) / STEP;
+  const TICK = 8;
+  const NEEDLE = 161;
+  const STEP_TICKS = 5;
+  const STEP_SPAN = STEP_TICKS * TICK;
+
+  const phone = document.getElementById('phone');
+  const amountWindow = document.getElementById('amountWindow');
+  const amountBlock = document.getElementById('amountBlock');
+  const amountInput = document.getElementById('amountInput');
+  const strip = document.getElementById('strip');
+  const ruler = document.getElementById('ruler');
+  const plazoCard = document.getElementById('plazoCard');
+  const plazoVal = document.getElementById('plazoVal');
+  const destinoVal = document.getElementById('destinoVal');
+  const destinoRow = document.getElementById('destinoRow');
+  const totalVal = document.getElementById('totalVal');
+  const taxVal = document.getElementById('taxVal');
+  const quote = document.getElementById('quote');
+  const mask = document.getElementById('mask');
+  const sheet = document.getElementById('sheet');
+  const toast = document.getElementById('toast');
+
+  let amount = MAX;
+  let plazo = 1;
+  let destino = '';
+  let screen = 'amount';
+  let editing = false;
+  let editBody = '';
+  let editAnchor = 0;
+  let selectingEdit = false;
+  let lastStep = STEPS;
+  let currentTranslate = NEEDLE - STEPS * STEP_SPAN;
+  let lastHaptic = STEPS;
+  let dragPointer = null;
+  let dragging = false;
+  let dragChanged = false;
+  let originX = 0;
+  let originTranslate = 0;
+  let followToken = 0;
+  let viewX = currentTranslate;
+  let trackX = currentTranslate;
+  let velX = 0;
+  let pointerDown = false;
+  let coasting = false;
+  let swipeLocked = false;
+  let rulerRAF = 0;
+  let adsorbToken = 0;
+  let loadTimer = 0;
+  let toastTimer = 0;
+  const ticks = [];
+  let tickLo = 0;
+  let tickHi = -1;
+
+  function formatAR(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function quoteOf(value, term) {
+    const cost = term === 1 ? 16424 : 24600;
+    const tax = term === 1 ? 3449 : 5166;
+    return {
+      total: Math.round(value * cost / RATE_BASE),
+      tax: Math.round(value * tax / RATE_BASE)
+    };
+  }
+
+  const DIGIT_H = 67;
+  const COPIES = 16;
+  const rollItems = [];
+  let rollRAF = 0;
+
+  function makeColumn() {
+    const col = document.createElement('span');
+    col.className = 'col';
+    const reel = document.createElement('span');
+    reel.className = 'reel';
+    for (let copy = 0; copy < COPIES; copy++) {
+      for (let digit = 0; digit < 10; digit++) {
+        const cell = document.createElement('span');
+        cell.textContent = String(digit);
+        reel.appendChild(cell);
+      }
+    }
+    col.appendChild(reel);
+    const roll = { reel: reel, pos: 10, target: 10, from: 10, to: 10, t0: 0, dur: 0 };
+    rollItems.push(roll);
+    col._roll = roll;
+    return col;
+  }
+
+  function paintRoll(roll) {
+    roll.reel.style.transform = 'translateY(' + (-roll.pos * DIGIT_H) + 'px)';
+  }
+
+  function shiftRoll(roll, delta) {
+    roll.pos += delta;
+    roll.target += delta;
+    roll.from += delta;
+    roll.to += delta;
+  }
+
+  function rebaseRoll(roll) {
+    while (roll.pos > 22) shiftRoll(roll, -10);
+    while (roll.pos < 8) shiftRoll(roll, 10);
+  }
+
+  function tuneSpeed(roll) {
+    let dist = roll.target - roll.pos;
+    if (Math.abs(dist) > 1) {
+      roll.pos = roll.target - Math.sign(dist);
+      dist = roll.target - roll.pos;
+    }
+    roll.from = roll.pos;
+    roll.to = roll.target;
+    roll.t0 = performance.now();
+    roll.dur = Math.abs(dist) < 0.001 ? 0 : 520;
+  }
+
+  function startRoll() {
+    if (rollRAF) return;
+    const step = (now) => {
+      let moving = false;
+      for (let i = 0; i < rollItems.length; i++) {
+        const roll = rollItems[i];
+        if (roll.dur) {
+          const elapsed = now - roll.t0;
+          if (elapsed < 0) {
+            moving = true;
+            paintRoll(roll);
+            continue;
+          }
+          const t = Math.min(1, elapsed / roll.dur);
+          if (roll.nudge) {
+            const smooth = t * t * (3 - 2 * t);
+            const eased = 0.82 * t + 0.18 * smooth;
+            roll.pos = roll.nudgeHome + roll.nudgeSpan * eased;
+            if (t < 1) moving = true;
+            else {
+              roll.nudge = false;
+              roll.dur = 0;
+              restoreThousandsReel(roll);
+            }
+          } else {
+            const eased = 1 - Math.pow(1 - t, 2);
+            roll.pos = roll.from + (roll.to - roll.from) * eased;
+            if (t < 1) moving = true;
+            else {
+              roll.pos = roll.to;
+              roll.dur = 0;
+            }
+          }
+          if (!roll.nudge) rebaseRoll(roll);
+        }
+        paintRoll(roll);
+      }
+      rollRAF = moving ? requestAnimationFrame(step) : 0;
+    };
+    rollRAF = requestAnimationFrame(step);
+  }
+
+  function setDigit(roll, digit, dir, immediate, delay) {
+    if (roll.nudge && roll.dur) return;
+    const base = Math.round(roll.target);
+    const current = ((base % 10) + 10) % 10;
+    let delta = digit - current;
+    if (dir > 0) {
+      if (delta < 0) delta += 10;
+    } else if (dir < 0) {
+      if (delta > 0) delta -= 10;
+    } else if (delta > 5) {
+      delta -= 10;
+    } else if (delta < -5) {
+      delta += 10;
+    }
+    roll.target = base + delta;
+    roll.nudge = false;
+    roll.delay = delay || 0;
+    if (immediate || delta === 0) {
+      roll.pos = roll.target;
+      roll.dur = 0;
+      rebaseRoll(roll);
+      paintRoll(roll);
+      return;
+    }
+    tuneSpeed(roll);
+    startRoll();
+  }
+
+  function amountParts(value) {
+    const text = formatAR(value);
+    if (STEP % 10000 === 0 && text.endsWith('.000')) {
+      return { text: text, head: text.slice(0, -4), tail: '.000' };
+    }
+    return { text: text, head: text, tail: '' };
+  }
+
+  function renderStaticAmount(text) {
+    const parts = STEP % 10000 === 0 && text.endsWith('.000')
+      ? { head: text.slice(0, -4), tail: '.000' }
+      : { head: text, tail: '' };
+    rollItems.length = 0;
+    const odo = document.createElement('div');
+    odo.className = 'odometer';
+    appendGlyphs(odo, parts.head, true);
+    appendGlyphs(odo, parts.tail, false);
+    amountWindow.replaceChildren(odo);
+  }
+
+  function placeCaret(cursorDigits) {
+    const caret = document.getElementById('editCaret');
+    const odo = amountWindow.querySelector('.odometer');
+    if (!caret || !odo) return;
+    const glyphs = [...odo.children].filter((el) => !el.classList.contains('sep'));
+    const host = caret.offsetParent || amountBlock;
+    const hostRect = host.getBoundingClientRect();
+    const scale = hostRect.width / host.offsetWidth || 1;
+    const target = cursorDigits == null ? glyphs.length : cursorDigits;
+    let edge = hostRect.left;
+    if (glyphs.length && target <= 0) edge = glyphs[0].getBoundingClientRect().left;
+    else if (glyphs.length && target >= glyphs.length) edge = glyphs[glyphs.length - 1].getBoundingClientRect().right;
+    else if (glyphs.length) edge = glyphs[target].getBoundingClientRect().left;
+    caret.style.left = ((edge - hostRect.left) / scale) + 'px';
+  }
+
+  function appendGlyphs(odo, text, rolling) {
+    for (let i = 0; i < text.length; i++) {
+      if (text[i] === '.') {
+        const sep = document.createElement('span');
+        sep.className = 'sep';
+        sep.textContent = '.';
+        odo.appendChild(sep);
+      } else if (rolling) {
+        const col = makeColumn();
+        odo.appendChild(col);
+        setDigit(col._roll, Number(text[i]), 0, true);
+      } else {
+        const fixed = document.createElement('span');
+        fixed.className = 'fixed';
+        fixed.textContent = text[i];
+        odo.appendChild(fixed);
+      }
+    }
+  }
+
+  function headDigitsOf(text) {
+    if (!text) return [];
+    const head = STEP % 10000 === 0 && text.endsWith('.000') ? text.slice(0, -4) : text;
+    return head.replace(/\./g, '').split('').map(Number);
+  }
+
+  function renderAmount(value, dir) {
+    const parts = amountParts(value);
+    const prev = amountWindow.dataset.v || '';
+    if (prev === parts.text && amountWindow.querySelector('.odometer')) return;
+    const prevDigits = headDigitsOf(prev);
+    const nextDigits = headDigitsOf(parts.text);
+    amountWindow.dataset.v = parts.text;
+    phone.dataset.amount = String(Math.round(value));
+    let odo = amountWindow.querySelector('.odometer');
+    const cols = odo ? odo.querySelectorAll('.col') : [];
+    if (!odo || cols.length !== nextDigits.length) {
+      rollItems.length = 0;
+      odo = document.createElement('div');
+      odo.className = 'odometer';
+      let built = 0;
+      for (let i = 0; i < parts.head.length; i++) {
+        if (parts.head[i] === '.') {
+          const sep = document.createElement('span');
+          sep.className = 'sep';
+          sep.textContent = '.';
+          odo.appendChild(sep);
+        } else {
+          const col = makeColumn();
+          const oldIndex = prevDigits.length - (nextDigits.length - built);
+          const oldDigit = oldIndex >= 0 ? prevDigits[oldIndex] : 0;
+          odo.appendChild(col);
+          setDigit(col._roll, oldDigit, 0, true);
+          built++;
+        }
+      }
+      appendGlyphs(odo, parts.tail, false);
+      amountWindow.replaceChildren(odo);
+      if (dir && prevDigits.length) {
+        const fresh = odo.querySelectorAll('.col');
+        const oldDigits = [];
+        for (let c = 0; c < fresh.length; c++) {
+          const oldIndex = prevDigits.length - (fresh.length - c);
+          oldDigits.push(oldIndex >= 0 ? prevDigits[oldIndex] : 0);
+        }
+        playDigits(fresh, oldDigits, nextDigits, dir);
+      }
+      return;
+    }
+    playDigits(cols, prevDigits, nextDigits, dir);
+  }
+
+  function restoreThousandsReel(roll) {
+    const cells = roll.reel.children;
+    for (let i = 0; i < cells.length; i++) cells[i].textContent = String(i % 10);
+    roll.pos = 10;
+    roll.target = 10;
+    roll.from = 10;
+    roll.to = 10;
+  }
+
+  function nudgeThousands(roll) {
+    if (roll.nudge && roll.dur) return;
+    const home = Math.round(roll.pos);
+    const faces = ['2', '8', '0'];
+    const cells = roll.reel.children;
+    for (let i = 0; i < faces.length; i++) {
+      if (cells[home + 1 + i]) cells[home + 1 + i].textContent = faces[i];
+    }
+    roll.pos = home;
+    roll.target = home;
+    roll.nudge = true;
+    roll.nudgeHome = home;
+    roll.nudgeSpan = faces.length;
+    roll.t0 = performance.now();
+    roll.dur = 400;
+    paintRoll(roll);
+    startRoll();
+  }
+
+  function playDigits(cols, oldDigits, nextDigits, dir) {
+    for (let c = 0; c < nextDigits.length; c++) {
+      const previous = oldDigits[c] == null ? nextDigits[c] : oldDigits[c];
+      const same = nextDigits[c] === previous;
+      setDigit(cols[c]._roll, nextDigits[c], same || !dir ? 0 : dir, !dir || same);
+    }
+    const qian = nextDigits.length - 1;
+    if (unit === 'qian' && dir && qian >= 0 && nextDigits[qian] === 0 && (oldDigits[qian] == null || oldDigits[qian] === 0)) {
+      nudgeThousands(cols[qian]._roll);
+    }
+  }
+
+  function setAmount(next, dir) {
+    const prev = amount;
+    const direction = dir == null ? (next > prev ? 1 : next < prev ? -1 : 0) : dir;
+    amount = next;
+    renderAmount(next, direction);
+    if (editing) amountInput.value = formatAR(next);
+    paintTiers();
+  }
+
+  function rangeTicks() {
+    return Math.max(1, STEPS) * STEP_TICKS;
+  }
+
+  function translateForStep(idx) {
+    return NEEDLE - idx * STEP_SPAN;
+  }
+
+  function easeOutBack(t) {
+    const c1 = 0.7;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  function buildTicks() {
+    const total = rangeTicks();
+    strip.style.width = (total * TICK + 2) + 'px';
+    for (let i = 0; i <= total; i++) {
+      const tick = document.createElement('i');
+      tick.className = 'tick';
+      tick.style.left = (i * TICK) + 'px';
+      strip.appendChild(tick);
+      ticks.push(tick);
+    }
+  }
+
+  function updateTicks(x) {
+    const total = rangeTicks();
+    const center = (NEEDLE - x) / TICK;
+    const lo = Math.max(0, Math.floor(center) - 24);
+    const hi = Math.min(total, Math.ceil(center) + 24);
+    for (let i = tickLo; i <= tickHi; i++) {
+      if (i < lo || i > hi) ticks[i].style.opacity = '0';
+    }
+    for (let i = lo; i <= hi; i++) {
+      const dist = Math.abs(x + i * TICK - NEEDLE);
+      const opacity = Math.max(0.14, Math.min(1, 1 - dist / 150));
+      const falloff = Math.exp(-(dist * dist) / (2 * 28 * 28));
+      const scale = 0.7 + falloff * 0.85;
+      ticks[i].style.opacity = opacity.toFixed(3);
+      ticks[i].style.transform = 'scaleY(' + scale.toFixed(3) + ')';
+    }
+    tickLo = lo;
+    tickHi = hi;
+  }
+
+  function minTranslate() {
+    return translateForStep(STEPS);
+  }
+
+  function maxTranslate() {
+    return translateForStep(0);
+  }
+
+  function renderRuler(x) {
+    currentTranslate = x;
+    viewX = x;
+    strip.style.transition = 'none';
+    strip.style.transform = 'translate3d(' + x + 'px,0,0)';
+    updateTicks(x);
+    const stepped = Math.round(Math.max(0, Math.min(STEPS, indexFromTranslate(x))));
+    if (stepped !== lastStep) {
+      const dir = stepped > lastStep ? 1 : -1;
+      lastStep = stepped;
+      dragChanged = true;
+      setAmount(MIN + stepped * STEP, dir);
+      markDirty('amount');
+    }
+  }
+
+  function startRuler() {
+    if (rulerRAF) return;
+    const frame = () => {
+      if (!pointerDown && !coasting) {
+        rulerRAF = 0;
+        return;
+      }
+      const minT = minTranslate();
+      const maxT = maxTranslate();
+      if (pointerDown) {
+        viewX = trackX;
+      } else {
+        const guide = Math.max(minT, Math.min(maxT, trackX));
+        const idx = Math.round(Math.max(0, Math.min(STEPS, indexFromTranslate(guide))));
+        const snapX = translateForStep(idx);
+        viewX += (snapX - viewX) * 0.28;
+        if (Math.abs(snapX - viewX) < 0.08) viewX = snapX;
+        trackX = snapX;
+        if (viewX === snapX) coasting = false;
+      }
+      renderRuler(viewX);
+      if (pointerDown || coasting) rulerRAF = requestAnimationFrame(frame);
+      else rulerRAF = 0;
+    };
+    rulerRAF = requestAnimationFrame(frame);
+  }
+
+  function followTicks(ms) {
+    const token = ++followToken;
+    const start = performance.now();
+    function frame(now) {
+      if (token !== followToken) return;
+      const matrix = new DOMMatrix(getComputedStyle(strip).transform);
+      updateTicks(matrix.m41);
+      if (now - start < ms) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function setStrip(x, mode) {
+    const from = viewX;
+    adsorbToken++;
+    pointerDown = false;
+    coasting = false;
+    if (rulerRAF) cancelAnimationFrame(rulerRAF);
+    rulerRAF = 0;
+    const target = NEEDLE - Math.round((NEEDLE - x) / TICK) * TICK;
+    currentTranslate = target;
+    viewX = target;
+    trackX = target;
+    velX = 0;
+    if (mode === 'adsorb') {
+      strip.style.transition = 'none';
+      const token = adsorbToken;
+      const t0 = performance.now();
+      const dur = 720;
+      const frame = (now) => {
+        if (token !== adsorbToken) return;
+        const t = Math.min(1, (now - t0) / dur);
+        const px = t === 1 ? target : from + (target - from) * easeOutBack(t);
+        strip.style.transform = 'translate3d(' + px + 'px,0,0)';
+        updateTicks(px);
+        if (t < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (mode === 'snap') {
+      strip.style.transition = 'transform 860ms cubic-bezier(0.22, 0.9, 0.24, 1)';
+    } else if (mode === 'glide') {
+      strip.style.transition = 'transform 780ms cubic-bezier(0.22, 0.85, 0.28, 1)';
+    } else {
+      strip.style.transition = 'none';
+    }
+    strip.style.transform = 'translate3d(' + target + 'px,0,0)';
+    if (mode) followTicks(mode === 'snap' ? 900 : 820);
+    else updateTicks(x);
+    startRuler();
+  }
+
+  function indexFromTranslate(x) {
+    return (NEEDLE - x) / STEP_SPAN;
+  }
+
+  function moveRulerToValue(value, mode) {
+    const clamped = Math.max(MIN, Math.min(MAX, value));
+    const idx = (clamped - MIN) / STEP;
+    lastStep = Math.round(idx);
+    setStrip(translateForStep(idx), mode || 'glide');
+  }
+
+  let hapticDrag = null;
+  const hapticSwitch = document.getElementById('hapticSwitch');
+
+  function placeHapticSwitch(side) {
+    hapticSwitch.style.transform = 'translate3d(' + (side === 'left' ? -10000 : 10000) + 'px,0,0)';
+  }
+
+  function beginHapticDrag() {
+    hapticSwitch.style.transform = '';
+    hapticDrag = {
+      on: hapticSwitch.checked,
+      armedAt: performance.now() + 260,
+      queued: 0,
+      movesSince: Infinity,
+      parked: false
+    };
+  }
+
+  function releaseIosTick(now) {
+    const drag = hapticDrag;
+    if (!drag || !drag.queued || now < drag.armedAt || drag.movesSince < 2) return;
+    drag.queued -= 1;
+    drag.movesSince = 0;
+    drag.parked = true;
+    const side = drag.on ? 'right' : 'left';
+    drag.on = !drag.on;
+    placeHapticSwitch(side);
+  }
+
+  function advanceHapticDrag() {
+    const drag = hapticDrag;
+    if (!drag) return;
+    const now = performance.now();
+    drag.movesSince += 1;
+    releaseIosTick(now);
+    if (hapticDrag && !hapticDrag.parked && now >= hapticDrag.armedAt) {
+      hapticDrag.parked = true;
+      placeHapticSwitch(hapticDrag.on ? 'left' : 'right');
+    }
+  }
+
+  function endHapticDrag() {
+    hapticDrag = null;
+    hapticSwitch.style.transform = '';
+  }
+
+  function tickHaptic() {
+    try {
+      if (typeof navigator.vibrate === 'function') navigator.vibrate(80);
+    } catch (error) {}
+    pulseNeedle();
+    if (!hapticDrag) return;
+    hapticDrag.queued = Math.max(hapticDrag.queued, 3);
+    releaseIosTick(performance.now());
+  }
+
+  function pulseNeedle() {
+    const el = document.getElementById('needle');
+    if (!el) return;
+    el.classList.remove('detent');
+    void el.offsetWidth;
+    el.classList.add('detent');
+  }
+
+  function shakeAmount() {
+    amountBlock.classList.remove('shake');
+    void amountBlock.offsetWidth;
+    amountBlock.classList.add('shake');
+  }
+
+  function applyQuote() {
+    const q = quoteOf(amount, plazo);
+    totalVal.textContent = '$' + formatAR(q.total);
+    taxVal.textContent = '$' + formatAR(q.tax);
+    plazoVal.textContent = plazo + ' cuotas';
+  }
+
+  function markDirty(reason) {
+    if (screen !== 'quote') return;
+    phone.dataset.load = reason;
+    phone.classList.add('is-loading');
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(() => {
+      applyQuote();
+      phone.classList.remove('is-loading');
+    }, 720);
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1700);
+  }
+
+  function renderTerms() {
+    plazoVal.textContent = plazo + ' cuotas';
+    document.querySelectorAll('.term').forEach((btn) => {
+      btn.classList.toggle('on', Number(btn.dataset.n) === plazo);
+    });
+  }
+
+  function openScreen(name) {
+    screen = name;
+    phone.dataset.screen = name;
+    phone.classList.toggle('screen-amount', name === 'amount');
+    phone.classList.toggle('screen-quote', name === 'quote');
+    quote.setAttribute('aria-hidden', name === 'quote' ? 'false' : 'true');
+    if (name === 'amount') {
+      plazoCard.classList.remove('open');
+      phone.classList.remove('is-loading');
+      clearTimeout(loadTimer);
+    }
+  }
+
+  function fixedTail() {
+    if (STEP % 10000 === 0) return '0.000';
+    if (STEP % 1000 === 0) return '.000';
+    return '';
+  }
+
+  function bodyFromAmount(n) {
+    const zeros = fixedTail().replace(/\D/g, '').length;
+    const all = String(Math.round(n));
+    return zeros ? all.slice(0, Math.max(0, all.length - zeros)) : all;
+  }
+
+  function paintEdit(cursorDigits) {
+    const suffix = fixedTail();
+    const zeros = suffix.replace(/\D/g, '').length;
+    const maxBody = Math.max(1, String(MAX).length - zeros);
+    let body = editBody.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    if (body.length > maxBody) body = body.slice(0, maxBody);
+    editBody = body;
+    const formatted = body
+      ? formatAR(Number(body + '0'.repeat(zeros)))
+      : (suffix.startsWith('.') ? '0' + suffix : suffix);
+    amountInput.value = formatted;
+    const suffixAt = Math.max(0, formatted.length - suffix.length);
+    const caretAt = cursorDigits == null ? body.length : Math.min(cursorDigits, body.length);
+    editAnchor = Math.max(0, Math.min(editAnchor, body.length));
+    const from = Math.min(editAnchor, caretAt);
+    const to = Math.max(editAnchor, caretAt);
+    const digitOffset = (count) => {
+      if (count <= 0) return 0;
+      let seen = 0;
+      for (let i = 0; i < suffixAt; i++) {
+        if (/\d/.test(formatted[i])) {
+          seen++;
+          if (seen >= count) return i + 1;
+        }
+      }
+      return suffixAt;
+    };
+    amountInput.setSelectionRange(digitOffset(from), digitOffset(to));
+    renderStaticAmount(formatted);
+    const glyphs = [...amountWindow.querySelectorAll('.odometer > .col, .odometer > .fixed')];
+    const bodyCount = Math.max(0, glyphs.length - zeros);
+    for (let i = 0; i < bodyCount; i++) {
+      if (i >= from && i < to) glyphs[i].classList.add('picked');
+    }
+    placeCaret(caretAt);
+    if (!body) return;
+    const n = Number(body + '0'.repeat(zeros));
+    const clamped = Math.max(MIN, Math.min(MAX, n));
+    moveRulerToValue(clamped, 'glide');
+    if (clamped !== amount) {
+      amount = clamped;
+      phone.dataset.amount = String(Math.round(clamped));
+      markDirty('amount');
+    }
+  }
+
+  function startEdit() {
+    editing = true;
+    phone.classList.add('editing');
+    editBody = bodyFromAmount(amount);
+    editAnchor = editBody.length;
+    amountInput.value = formatAR(amount);
+    amountInput.focus();
+    paintEdit(editBody.length);
+  }
+
+  function commitEdit() {
+    if (!editing) return;
+    editing = false;
+    phone.classList.remove('editing');
+    const digits = amountInput.value.replace(/\D/g, '');
+    let n = digits ? Number(digits) : amount;
+    n = Math.max(MIN, Math.min(MAX, n));
+    n = Math.round((n - MIN) / STEP) * STEP + MIN;
+    const changed = n !== amount;
+    lastStep = (n - MIN) / STEP;
+    setAmount(n, changed ? (n > amount ? 1 : -1) : 0);
+    setStrip(translateForStep(lastStep), 'snap');
+    if (changed) markDirty('amount');
+  }
+
+  function onType() {
+    const suffix = fixedTail();
+    if (!suffix) {
+      const cursor = amountInput.selectionStart || 0;
+      const digitsBefore = amountInput.value.slice(0, cursor).replace(/\D/g, '').length;
+      const digits = amountInput.value.replace(/\D/g, '').slice(0, String(MAX).length);
+      const formatted = digits ? formatAR(Number(digits)) : '';
+      amountInput.value = formatted;
+      let pos = formatted.length;
+      if (digits && digitsBefore < digits.length) {
+        let seen = 0;
+        for (let i = 0; i < formatted.length; i++) {
+          if (/\d/.test(formatted[i])) seen++;
+          if (seen >= digitsBefore) { pos = i + 1; break; }
+        }
+      }
+      amountInput.setSelectionRange(pos, pos);
+      if (!digits) return;
+      const n = Number(digits);
+      const clamped = Math.max(MIN, Math.min(MAX, n));
+      moveRulerToValue(clamped, 'glide');
+      if (clamped !== amount) {
+        amount = clamped;
+        phone.dataset.amount = String(Math.round(clamped));
+        markDirty('amount');
+      }
+      return;
+    }
+    const zeros = suffix.replace(/\D/g, '').length;
+    const raw = amountInput.value;
+    const cursor = amountInput.selectionStart || 0;
+    const prevFull = editBody + '0'.repeat(zeros);
+    const nowDigits = raw.replace(/\D/g, '');
+    let body;
+    let cursorDigits;
+    if (raw.endsWith(suffix)) {
+      body = raw.slice(0, -suffix.length).replace(/\D/g, '');
+      const headEnd = raw.length - suffix.length;
+      cursorDigits = raw.slice(0, Math.min(cursor, headEnd)).replace(/\D/g, '').length;
+    } else if (nowDigits.length < prevFull.length && prevFull.startsWith(nowDigits)) {
+      body = editBody;
+      cursorDigits = editBody.length;
+    } else {
+      body = nowDigits;
+      cursorDigits = raw.slice(0, cursor).replace(/\D/g, '').length;
+    }
+    if (!body.replace(/0/g, '')) body = '';
+    editBody = body;
+    editAnchor = cursorDigits;
+    paintEdit(cursorDigits);
+  }
+
+  function beginDrag() {
+    if (editing) {
+      editing = false;
+      phone.classList.remove('editing');
+      renderAmount(amount, 0);
+    }
+  }
+
+  function onPointerDown(event) {
+    if (event.button != null && event.button !== 0) return;
+    dragging = true;
+    dragChanged = false;
+    swipeLocked = false;
+    beginDrag();
+    followToken++;
+    adsorbToken++;
+    strip.style.transition = 'none';
+    const matrix = new DOMMatrix(getComputedStyle(strip).transform);
+    viewX = matrix.m41 || 0;
+    trackX = viewX;
+    currentTranslate = viewX;
+    originX = event.clientX;
+    originTranslate = viewX;
+    velX = 0;
+    pointerDown = true;
+    coasting = false;
+    lastHaptic = lastStep;
+    dragPointer = event.pointerId;
+    beginHapticDrag();
+    window.addEventListener('pointermove', onDragMove, true);
+    window.addEventListener('pointerup', onDragEnd, true);
+    window.addEventListener('pointercancel', onDragEnd, true);
+    startRuler();
+  }
+
+  function onDragMove(event) {
+    if (!dragging || event.pointerId !== dragPointer) return;
+    advanceHapticDrag();
+    onPointerMove(event);
+  }
+
+  function onDragEnd(event) {
+    if (dragPointer != null && event.pointerId !== dragPointer) return;
+    window.removeEventListener('pointermove', onDragMove, true);
+    window.removeEventListener('pointerup', onDragEnd, true);
+    window.removeEventListener('pointercancel', onDragEnd, true);
+    dragPointer = null;
+    endHapticDrag();
+    endDrag();
+  }
+
+  function onPointerMove(event) {
+    if (!dragging) return;
+    const scale = phone.getBoundingClientRect().width / phone.offsetWidth || 1;
+    let next = originTranslate + (event.clientX - originX) / scale;
+    const minT = minTranslate();
+    const maxT = maxTranslate();
+    if (next < minT) next = minT - 28 * (1 - Math.exp(-(minT - next) / 48));
+    if (next > maxT) next = maxT + 28 * (1 - Math.exp(-(next - maxT) / 48));
+    trackX = next;
+    const guide = Math.max(minT, Math.min(maxT, trackX));
+    const idx = Math.round(Math.max(0, Math.min(STEPS, indexFromTranslate(guide))));
+    if (idx !== lastHaptic) {
+      lastHaptic = idx;
+      tickHaptic();
+    }
+    if (!rulerRAF) startRuler();
+  }
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    pointerDown = false;
+    velX = 0;
+    const guide = Math.max(minTranslate(), Math.min(maxTranslate(), trackX));
+    const idx = Math.round(Math.max(0, Math.min(STEPS, indexFromTranslate(guide))));
+    trackX = translateForStep(idx);
+    coasting = true;
+    startRuler();
+  }
+
+  function nudge(delta) {
+    const idx = Math.max(0, Math.min(STEPS, lastStep + delta));
+    if (idx === lastStep) return;
+    lastStep = idx;
+    setStrip(translateForStep(idx), 'adsorb');
+    setAmount(MIN + idx * STEP, delta);
+    tickHaptic();
+    markDirty('amount');
+  }
+
+  function closeSheet() {
+    mask.classList.remove('show');
+    sheet.classList.remove('show');
+    sheet.innerHTML = '';
+  }
+
+  function openSheet(kind) {
+    let html = '<div class="grab"></div>';
+    if (kind === 'destino') {
+      const items = ['Consumo personal', 'Pago de deudas', 'Educación', 'Mejoras del hogar', 'Otro'];
+      html += '<h2>Destino del préstamo</h2>';
+      items.forEach((item) => {
+        const on = item === destino ? ' on' : '';
+        html += '<button class="opt' + on + '" type="button" data-destino="' + item + '">' + item + '</button>';
+      });
+    } else if (kind === 'account') {
+      html += '<h2>Cuenta de cobro</h2>';
+      html += '<button class="opt on" type="button" data-close="1"><span>Banco Galicia<small>**** 1234</small></span><span>Seleccionada</span></button>';
+    } else if (kind === 'total') {
+      const q = quoteOf(amount, plazo);
+      html += '<h2>Detalle</h2>';
+      html += '<button class="opt" type="button" data-close="1"><span>Capital</span><span>$' + formatAR(amount) + '</span></button>';
+      html += '<button class="opt" type="button" data-close="1"><span>Total a devolve</span><span>$' + formatAR(q.total) + '</span></button>';
+      html += '<button class="opt" type="button" data-close="1"><span>Impuestos</span><span>$' + formatAR(q.tax) + '</span></button>';
+      html += '<p class="note">' + plazo + ' cuotas sobre $' + formatAR(amount) + '.</p>';
+    } else {
+      html += '<h2>Listo</h2>';
+      html += '<p class="note">El monto de $' + formatAR(amount) + ' en ' + plazo + ' cuotas ya quedó confirmado en este prototipo.</p>';
+      html += '<button class="ok" type="button" data-close="1">Cerrar</button>';
+    }
+    sheet.innerHTML = html;
+    mask.classList.add('show');
+    sheet.classList.add('show');
+  }
+
+  const RANGES = [
+    [20000, 100000, '2万 – 10万'],
+    [50000, 500000, '5万 – 50万'],
+    [100000, 1000000, '10万 – 100万'],
+    [200000, 1000000, '20万 – 100万'],
+    [100000, 2000000, '10万 – 200万'],
+    [500000, 3000000, '50万 – 300万'],
+    [50000, 3000000, '5万 – 300万']
+  ];
+
+  function paintTiers() {
+    document.querySelectorAll('.tier').forEach((btn) => {
+      btn.classList.toggle('on', Number(btn.dataset.min) === MIN && Number(btn.dataset.max) === MAX);
+    });
+  }
+
+  function applyRange(min, max) {
+    if (editing) commitEdit();
+    MIN = min;
+    MAX = max;
+    STEPS = (MAX - MIN) / STEP;
+    ticks.length = 0;
+    tickLo = 0;
+    tickHi = -1;
+    strip.replaceChildren();
+    buildTicks();
+    const next = MAX;
+    const dir = next > amount ? 1 : next < amount ? -1 : 0;
+    lastStep = STEPS;
+    lastHaptic = STEPS;
+    setStrip(translateForStep(STEPS), null);
+    setAmount(next, dir);
+    if (dir) markDirty('amount');
+  }
+
+  function buildTiers() {
+    if (!extended) return;
+    document.body.classList.add('show-tiers');
+    const panel = document.getElementById('amounts');
+    panel.hidden = false;
+    const note = '借款按万变化，每格 10.000。千位始终是 0，只轻轻滚一下';
+    let html = '<h2>借款金额</h2><p class="unit-note">' + note + '</p><div class="tier-list">';
+    RANGES.forEach((range) => {
+      html += '<button class="tier" type="button" data-min="' + range[0] + '" data-max="' + range[1] + '"><span>' + range[2] + '</span><small>' + formatAR(range[0]) + ' – ' + formatAR(range[1]) + '</small></button>';
+    });
+    html += '</div>';
+    panel.innerHTML = html;
+    panel.addEventListener('click', (event) => {
+      const btn = event.target.closest('.tier');
+      if (!btn) return;
+      applyRange(Number(btn.dataset.min), Number(btn.dataset.max));
+    });
+  }
+
+  buildTicks();
+  renderAmount(amount, 0);
+  setStrip(currentTranslate, null);
+  applyQuote();
+  buildTiers();
+  paintTiers();
+
+  document.getElementById('pen').addEventListener('mousedown', (event) => event.preventDefault());
+  document.getElementById('pen').addEventListener('click', () => {
+    if (editing) commitEdit();
+    else startEdit();
+  });
+  amountWindow.addEventListener('click', () => { if (!editing) startEdit(); });
+  function clampEditCursor() {
+    if (!editing) return;
+    const suffix = fixedTail();
+    if (!suffix) return;
+    const suffixAt = amountInput.value.length - suffix.length;
+    const start = amountInput.selectionStart || 0;
+    const end = amountInput.selectionEnd || 0;
+    if (start > suffixAt || end > suffixAt) {
+      amountInput.setSelectionRange(Math.min(start, suffixAt), Math.min(end, suffixAt));
+    }
+  }
+
+  amountInput.addEventListener('input', onType);
+  function cursorFromX(clientX) {
+    const glyphs = [...amountWindow.querySelectorAll('.odometer > .col, .odometer > .fixed')];
+    const zeros = fixedTail().replace(/\D/g, '').length;
+    const bodyCount = Math.max(0, glyphs.length - zeros);
+    let cursor = bodyCount;
+    for (let i = 0; i < bodyCount; i++) {
+      const rect = glyphs[i].getBoundingClientRect();
+      if (clientX < rect.left + rect.width / 2) {
+        cursor = i;
+        break;
+      }
+    }
+    return cursor;
+  }
+
+  amountInput.addEventListener('keyup', clampEditCursor);
+  amountInput.addEventListener('pointerdown', (event) => {
+    if (!editing || event.button) return;
+    const cursor = cursorFromX(event.clientX);
+    editAnchor = cursor;
+    selectingEdit = true;
+    amountInput.setPointerCapture(event.pointerId);
+    paintEdit(cursor);
+  });
+  amountInput.addEventListener('pointermove', (event) => {
+    if (!selectingEdit) return;
+    paintEdit(cursorFromX(event.clientX));
+  });
+  amountInput.addEventListener('pointerup', () => { selectingEdit = false; });
+  amountInput.addEventListener('pointercancel', () => { selectingEdit = false; });
+  amountInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      commitEdit();
+    }
+  });
+  amountInput.addEventListener('blur', () => {
+    setTimeout(() => { if (editing) commitEdit(); }, 0);
+  });
+
+  ruler.addEventListener('pointerdown', onPointerDown);
+  hapticSwitch.addEventListener('click', (event) => event.stopPropagation());
+
+  document.getElementById('back').addEventListener('click', () => {
+    if (screen === 'quote') {
+      openScreen('amount');
+      return;
+    }
+    phone.classList.remove('screen-amount');
+    void phone.offsetWidth;
+    phone.classList.add('screen-amount');
+    shakeAmount();
+  });
+
+  document.getElementById('next').addEventListener('click', () => {
+    if (editing) commitEdit();
+    if (phone.classList.contains('is-loading')) return;
+    if (screen === 'amount') {
+      openScreen('quote');
+      return;
+    }
+    if (!destino) {
+      destinoRow.classList.remove('shake');
+      void destinoRow.offsetWidth;
+      destinoRow.classList.add('shake');
+      showToast('Elegí el destino del préstamo');
+      return;
+    }
+    openSheet('done');
+  });
+
+  document.getElementById('plazoToggle').addEventListener('click', () => {
+    plazoCard.classList.toggle('open');
+  });
+
+  document.getElementById('options').addEventListener('click', (event) => {
+    const btn = event.target.closest('.term');
+    if (!btn) return;
+    const next = Number(btn.dataset.n);
+    if (next === plazo) return;
+    plazo = next;
+    renderTerms();
+    plazoCard.classList.remove('open');
+    markDirty('plazo');
+  });
+
+  destinoRow.addEventListener('click', () => openSheet('destino'));
+  document.getElementById('accountRow').addEventListener('click', () => openSheet('account'));
+  document.getElementById('totalRow').addEventListener('click', () => openSheet('total'));
+  document.getElementById('taxRow').addEventListener('click', () => openSheet('total'));
+
+  sheet.addEventListener('click', (event) => {
+    const dest = event.target.closest('[data-destino]');
+    if (dest) {
+      destino = dest.dataset.destino;
+      destinoVal.textContent = destino;
+      destinoVal.classList.remove('link');
+      closeSheet();
+      return;
+    }
+    if (event.target.closest('[data-close]')) closeSheet();
+  });
+  mask.addEventListener('click', closeSheet);
+
+  document.addEventListener('keydown', (event) => {
+    if (editing) return;
+    if (mask.classList.contains('show') && event.key === 'Escape') {
+      closeSheet();
+      return;
+    }
+    if (event.key === 'ArrowRight') { event.preventDefault(); nudge(1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); nudge(-1); }
+  });
+})();
+</script>
+</body>
+</html>
