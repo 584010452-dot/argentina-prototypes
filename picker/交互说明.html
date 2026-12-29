@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>个人信息 · 交互说明</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    width: 880px;
+    padding: 28px 32px 26px;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { margin: 0; font-size: 24px; font-weight: 600; }
+  .sub { margin: 6px 0 0; font-size: 13px; color: #666; }
+  section { margin-top: 18px; }
+  h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 0; border-bottom: 1px solid #eee; vertical-align: top; line-height: 1.5; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  th { width: 108px; color: #666; font-weight: 400; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+  .flow { margin: 0 0 8px; font-size: 14px; line-height: 1.6; }
+  ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.65; }
+  li + li { margin-top: 4px; }
+</style>
+</head>
+<body>
+  <h1>个人信息 · 交互说明</h1>
+  <p class="sub">画板 360×800。底部弹层高度固定，确认选项后自动进入下一题。</p>
+
+  <section>
+    <h2>动效</h2>
+    <table>
+      <tr><th>弹出 / 收起</th><td><b>280ms</b> · <code>cubic-bezier(0.22, 0.9, 0.28, 1)</code><br>蒙层 <b>200ms</b> linear，#000000CC，高度 752，不覆盖底部系统导航</td></tr>
+      <tr><th>步骤切换</th><td>选中后于下一帧开始，<b>480ms</b> · <code>cubic-bezier(0.4, 0, 0.15, 1)</code><br>位移 360。过渡期间不可点击，锁定兜底 <b>500ms</b></td></tr>
+      <tr><th>弹层</th><td>360×472，距顶部 280，#EEEEEE，顶部圆角 24<br>选项高度 44，圆角 12。选中态为黑底白字</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>流程</h2>
+    <p class="flow">学历 → 婚姻状况 → 就业情况 → 行业 → 收款方式 → 月收入</p>
+    <ul>
+      <li>仅 Empleado de empresa、Independiente、Empleo informal 进入行业，其余就业状态跳过行业。</li>
+      <li>收款方式为 Sin ingresos 时，跳过月收入，流程结束。</li>
+      <li>下一题未完成时进入该题。若剩余未完成项均为此前收起弹层时记录的漏项，则返回最早一项；否则收起弹层。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>校验</h2>
+    <ul>
+      <li>提示文案为「Falta completar 1 campo」。未进入的字段不提示，字段完成后提示消失。</li>
+      <li>跳过前序字段、直接填写后续字段时，待当前字段完成后再提示前序字段。</li>
+      <li>当前字段未完成即收起弹层时，同时提示被跳过的字段与当前字段。尚未进入的后续字段不提示。</li>
+      <li>已选择需填写行业的就业状态但未选行业，或已选择收款方式但未选月收入时，收起弹层后立即提示该字段。</li>
+    </ul>
+  </section>
+</body>
+</html>

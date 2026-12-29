@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>验证码错误交互说明</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body {
+    width: 1080px;
+    padding: 36px 40px 32px;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: 0; }
+  .sub { margin: 6px 0 0; font-size: 14px; color: #666; }
+  h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-top: 18px; }
+  .card {
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    padding: 16px 18px 14px;
+  }
+  .full { margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 0; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  th { width: 108px; color: #666; font-weight: 400; }
+  td { font-variant-numeric: tabular-nums; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+  .steps { margin: 0; padding: 0; list-style: none; }
+  .steps li {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .steps li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .t { color: #666; font-variant-numeric: tabular-nums; }
+  .states { display: flex; gap: 28px; align-items: flex-start; margin-top: 4px; }
+  .state { font-size: 12px; color: #666; }
+  .state b { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #1a1a1a; }
+  .cells { display: flex; gap: 8px; }
+  .cell {
+    width: 36px; height: 42px; border-radius: 8px; background: #fafafa;
+    box-shadow: 0 2px 4px #ecececbd;
+    border: 1px solid transparent;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: #000;
+  }
+  .cell.on { border-color: #000; }
+  .cell.err { border-color: #ff645f; color: #ff645f; }
+  .note { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #444; }
+  .kf td, .kf th { width: auto; padding-right: 18px; }
+</style>
+</head>
+<body>
+  <h1>验证码错误交互说明</h1>
+  <p class="sub">页面 360×800 · 输入框组 left 16 / top 233 / 328×52 · 数据以当前可点原型为准</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>时序</h2>
+      <ol class="steps">
+        <li><span class="t">输入中</span><span>逐格写入数字。当前格描边 1px #000，光标 1.5×20，1s 闪烁。</span></li>
+        <li><span class="t">+60ms</span><span>写满 6 位后校验。正确码 <code>482915</code>。</span></li>
+        <li><span class="t">0ms 失败</span><span>同时发生：锁定输入；6 格边框和数字变为 #FF645F；整组开始抖动；Toast「Ingresalo a mano」。</span></li>
+        <li><span class="t">380ms</span><span>抖动结束。位移：0 → −6 → +5 → −3 → +2 → 0，ease-in-out。</span></li>
+        <li><span class="t">420ms</span><span>清空 6 格，去掉红色，解除锁定，光标回到第 1 格。</span></li>
+        <li><span class="t">2200ms</span><span>Toast 自动消失。系统开启「减少动效」时不抖动，其余步骤不变。</span></li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>三种状态</h2>
+      <div class="states">
+        <div class="state"><b>选中 1px #000</b><div class="cells"><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div></div>
+      </div>
+      <div class="states">
+        <div class="state"><b>错误 1px #FF645F</b><div class="cells"><div class="cell err">1</div><div class="cell err">2</div><div class="cell err">3</div><div class="cell err">4</div><div class="cell err">5</div><div class="cell err">6</div></div></div>
+      </div>
+      <div class="states">
+        <div class="state"><b>420ms 后清空</b><div class="cells"><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div></div>
+      </div>
+      <p class="note">正确码走成功：Toast「Verificado」，数字保留，400ms 后解除锁定，不变红、不抖动、不清空。</p>
+      <p class="note">错误期间忽略数字、删除和回车。WhatsApp 建议条填入 482915。重发倒计时 45s，结束后文案「Reenviar código」，点击 Toast「Código reenviado」并清空。</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>输入框</h2>
+      <table>
+        <tr><th>单格</th><td>44×52，6 格，间距 13px，圆角 12px</td></tr>
+        <tr><th>底</th><td>#FAFAFA，阴影 0 2px 4px #ECECECBD</td></tr>
+        <tr><th>默认描边</th><td>1px transparent</td></tr>
+        <tr><th>选中描边</th><td>1px #000</td></tr>
+        <tr><th>错误描边</th><td>1px #FF645F，数字同色</td></tr>
+        <tr><th>数字</th><td>24px / 700 / #000，行高 1</td></tr>
+        <tr><th>光标</th><td>1.5×20，颜色跟随文字，1s 闪烁</td></tr>
+      </table>
+    </section>
+    <section class="card">
+      <h2>Toast</h2>
+      <table>
+        <tr><th>位置</th><td>相对 360×800 容器水平、垂直居中</td></tr>
+        <tr><th>背景</th><td>#000000CC，圆角 12px，内边距 16px</td></tr>
+        <tr><th>尺寸</th><td>最小宽 180px，图标 24×24，间距 4px</td></tr>
+        <tr><th>文字</th><td>16px / 400 / #FFF，行高 1.4，不换行</td></tr>
+        <tr><th>错误文案</th><td>Ingresalo a mano</td></tr>
+        <tr><th>时长</th><td>出现后 2200ms 消失，层级 z-index 40</td></tr>
+      </table>
+    </section>
+  </div>
+
+  <section class="card full">
+    <h2>抖动位移 · 380ms · ease-in-out</h2>
+    <table class="kf">
+      <tr><th>0%</th><td>0</td><th>20%</th><td>−6px</td><th>40%</th><td>+5px</td><th>60%</th><td>−3px</td><th>80%</th><td>+2px</td><th>100%</th><td>0</td></tr>
+    </table>
+  </section>
+</body>
+</html>

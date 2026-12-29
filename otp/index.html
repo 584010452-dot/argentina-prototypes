@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Verificación</title>
+<style>
+@font-face {
+  font-family: "XCharter";
+  src: local("XCharter"), local("Charter"), local("Georgia");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "XCharter";
+  src: local("XCharter Bold"), local("Charter Bold"), local("Georgia Bold");
+  font-weight: 700;
+  font-style: normal;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #d8dbe3; }
+body {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 12px 40px;
+  font-family: "XCharter", Charter, Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+img { display: block; max-width: none; }
+
+/* 360×800 — 坐标来自 Figma，不改样式 */
+.phone {
+  position: relative; width: 360px; height: 800px;
+  background: #eee; overflow: hidden; flex: 0 0 auto;
+}
+
+/* Figma Ellipse 3 / 4：节点外扩 blur，形成蓝黄渐变光晕 */
+.glow-a {
+  position: absolute; left: -184px; top: -309px; width: 367px; height: 367px;
+  pointer-events: none; z-index: 0;
+}
+.glow-a .glow-inner {
+  position: absolute; inset: -45.07%;
+}
+.glow-a .glow-inner img { width: 100%; height: 100%; }
+.glow-b {
+  position: absolute; left: 323px; top: -96px; width: 245px; height: 245px;
+  pointer-events: none; z-index: 0;
+}
+.glow-b .glow-inner {
+  position: absolute; inset: -73.47%;
+}
+.glow-b .glow-inner img { width: 100%; height: 100%; }
+
+.status { position: absolute; left: 0; top: 0; width: 360px; height: 30px; z-index: 5; }
+.status .signal { position: absolute; left: 246px; top: 7px; width: 14px; height: 13px; transform: rotate(180deg); }
+.status .dot { position: absolute; left: 264px; top: 10px; width: 9.6px; height: 9.6px; }
+.status .bat {
+  position: absolute; left: 281.28px; top: 10px; width: 21.12px; height: 9.6px;
+  border: 0.96px solid #000; border-radius: 2.88px;
+}
+.status .bat i {
+  position: absolute; left: 1.92px; top: 1.92px; width: 12.48px; height: 5.76px;
+  background: #000; border-radius: 1.44px;
+}
+.status .time {
+  position: absolute; right: 14px; top: 8px;
+  font-size: 14px; font-weight: 700; line-height: 14px;
+}
+
+.nav { position: absolute; left: 0; top: 30px; width: 360px; height: 48px; z-index: 5; }
+.nav .back { position: absolute; left: 16px; top: 10px; width: 28px; height: 28px; }
+.nav .back img { width: 28px; height: 28px; }
+.nav .title {
+  position: absolute; left: 0; right: 0; top: 15px;
+  margin: 0; text-align: center; font-size: 16px; font-weight: 700; line-height: 1.4;
+}
+
+.banner-bg {
+  position: absolute; left: 16px; top: 98px; width: 328px; height: 36px;
+  background: #ffffff80; border: 1px solid #fff; border-radius: 12px; z-index: 3;
+}
+.banner-pill {
+  position: absolute; left: 20px; top: 102px; width: 98px; height: 28px; z-index: 4;
+  background: #2eafff33; border-radius: 6px 8px 8px 8px;
+}
+.banner-flash { position: absolute; left: 24px; top: 110px; width: 12px; height: 12px; z-index: 5; }
+.banner-flash img { width: 12px; height: 12px; }
+.banner-pill-t {
+  position: absolute; left: 40px; top: 108px; z-index: 5;
+  font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap;
+}
+.banner-label {
+  position: absolute; left: 124px; top: 108px; z-index: 5;
+  font-size: 12px; font-weight: 400; line-height: 1.4; white-space: nowrap;
+}
+.banner-amount {
+  position: absolute; left: 205px; top: 105px; z-index: 5;
+  font-size: 16px; font-weight: 700; line-height: 1.4; white-space: nowrap;
+}
+.banner-art {
+  position: absolute; left: 292px; top: 86px; width: 50px; height: 46px; z-index: 6;
+  object-fit: contain; object-position: bottom; pointer-events: none;
+}
+
+.h-code {
+  position: absolute; left: 16px; top: 158px; width: 328px; margin: 0; z-index: 5;
+  font-size: 22px; font-weight: 700; line-height: 1.4;
+}
+.sub {
+  position: absolute; left: 16px; top: 197px; width: 328px; margin: 0; z-index: 5;
+  font-size: 14px; font-weight: 400; line-height: 1.4; color: #666;
+}
+.sub b { color: #000; font-weight: 700; }
+
+.otp {
+  position: absolute; left: 16px; top: 233px; width: 328px; height: 52px; z-index: 6;
+  display: flex; gap: 13px;
+}
+.otp.is-shake { animation: otp-shake .38s ease-in-out; }
+@keyframes otp-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .otp.is-shake { animation: none; }
+}
+
+.cell {
+  position: relative; width: 44px; height: 52px; flex: 0 0 44px;
+  background: #fafafa; border-radius: 12px;
+  box-shadow: 0 2px 4px #ecececbd;
+  border: 1px solid transparent;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 700; line-height: 1; color: #000;
+}
+.cell.is-active { border: 1px solid #000; }
+.otp.is-error .cell {
+  border: 1px solid #ff645f;
+  color: #ff645f;
+}
+.otp.is-error .cell.is-active { border: 2px solid #ff645f; }
+.cell .caret {
+  width: 1.5px; height: 20px; background: currentColor;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.resend {
+  position: absolute; left: 16px; top: 297px; z-index: 5;
+  font-size: 14px; line-height: 1.4; color: #666; white-space: nowrap;
+}
+.resend.ready { color: #000; font-weight: 700; }
+.other {
+  position: absolute; right: 16px; top: 297px; z-index: 5;
+  font-size: 14px; line-height: 1.4; color: #000; white-space: nowrap;
+}
+
+/* Toast：页面水平垂直居中 */
+.toast {
+  position: absolute; left: 50%; top: 50%; z-index: 40;
+  transform: translate(-50%, -50%);
+  min-width: 180px; padding: 16px; border-radius: 12px;
+  background: #000000cc;
+  display: none; align-items: center; justify-content: center; gap: 4px;
+  color: #fff; font-size: 16px; font-weight: 400; line-height: 1.4; white-space: nowrap;
+}
+.toast.show { display: flex; }
+.toast img { width: 24px; height: 24px; }
+
+.suggest {
+  position: absolute; left: 0; top: 480px; width: 360px; height: 48px; z-index: 8;
+  overflow: hidden; cursor: pointer;
+}
+.suggest .bg { position: absolute; inset: -4.17% -0.56% -8.33% -0.56%; width: calc(100% + 4px); height: calc(100% + 6px); }
+.suggest .bg img { width: 100%; height: 100%; }
+.suggest .t1 {
+  position: absolute; left: 50%; top: 5px; transform: translateX(-50%);
+  font-size: 10px; line-height: 1.4; color: #666; white-space: nowrap;
+}
+.suggest .t2 {
+  position: absolute; left: 50%; top: 19px; transform: translateX(-50%);
+  font-size: 18px; font-weight: 700; line-height: 1.4; white-space: nowrap;
+}
+
+.kb {
+  position: absolute; left: 0; top: 528px; width: 360px; height: 224px; z-index: 8; overflow: hidden;
+}
+.kb .bg { position: absolute; inset: -0.89% -0.56% -1.79% -0.56%; }
+.kb .bg img { width: 100%; height: 100%; }
+.kb .space { position: absolute; left: 29.72%; top: 81.7%; width: 41.67%; height: 10.71%; }
+.kb .space img { width: 100%; height: 100%; }
+.kb .caps { position: absolute; left: 7.22%; top: 59.82%; width: 5%; height: 8.93%; }
+.kb .caps img { width: 100%; height: 100%; }
+.kb .del {
+  position: absolute; left: 88.33%; top: 60.27%; width: 6.67%; height: 8.04%;
+  cursor: pointer; z-index: 3;
+}
+.kb .del img { width: 100%; height: 100%; pointer-events: none; }
+.kb .ret {
+  position: absolute; left: calc(50% + 151px); top: calc(50% + 82px);
+  width: 36px; height: 36px; transform: translate(-50%, -50%); z-index: 3; cursor: pointer;
+}
+.kb .ret img { width: 36px; height: 36px; pointer-events: none; }
+
+.kb .letters {
+  position: absolute; left: 2.78%; top: 12.05%; width: 95.83%; height: 57.14%;
+  font-size: 22px; line-height: normal; text-align: center; color: #000; pointer-events: none;
+}
+.kb .letters span { position: absolute; width: 30px; transform: translateX(-50%); }
+.kb .nums {
+  position: absolute; left: 8.89%; top: 8.93%; width: 88.61%; height: 4.91%;
+  font-size: 10px; line-height: normal; color: #000; opacity: .8; z-index: 2;
+}
+.kb .nums button {
+  position: absolute; top: -8px; width: 28px; height: 28px;
+  font-size: 10px; line-height: 28px; text-align: center; opacity: .8;
+}
+.kb .meta {
+  position: absolute; font-size: 22px; line-height: normal; text-align: center;
+  width: 30px; transform: translateX(-50%); pointer-events: none;
+}
+.kb .meta.q123 {
+  left: calc(50% - 146.5px); top: calc(50% + 76px); width: 47px;
+  font-size: 14px; font-weight: 700; letter-spacing: .4px;
+}
+.kb .meta.comma { left: calc(50% - 104px); top: calc(50% + 69px); }
+.kb .meta.dot { left: calc(50% + 108px); top: calc(50% + 69px); }
+
+.home {
+  position: absolute; left: 50%; bottom: 0; width: 360px; height: 48px;
+  transform: translateX(-50%); z-index: 9; pointer-events: none;
+}
+.home img { width: 360px; height: 48px; }
+
+.tip {
+  margin-top: 14px; max-width: 360px;
+  font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.5; color: #555; text-align: center;
+}
+.tip code { font-family: ui-monospace, Menlo, monospace; background: #eceff4; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="glow-a"><div class="glow-inner"><img src="assets/ellipse3.svg" alt=""></div></div>
+  <div class="glow-b"><div class="glow-inner"><img src="assets/ellipse4.svg" alt=""></div></div>
+
+  <div class="status">
+    <img class="signal" src="assets/signal.svg" alt="">
+    <img class="dot" src="assets/status-dot.svg" alt="">
+    <span class="bat"><i></i></span>
+    <span class="time">12:30</span>
+  </div>
+
+  <header class="nav">
+    <button class="back" type="button" aria-label="Volver"><img src="assets/back.svg" alt=""></button>
+    <h1 class="title">Verificación</h1>
+  </header>
+
+  <div class="banner-bg"></div>
+  <div class="banner-pill"></div>
+  <div class="banner-flash"><img src="assets/flash.svg" alt=""></div>
+  <div class="banner-pill-t">En 3 minutos</div>
+  <div class="banner-label">Monto máximo</div>
+  <div class="banner-amount">$3.000.000</div>
+  <img class="banner-art" src="assets/wallet.png" alt="">
+
+  <h2 class="h-code">Ingresá el código</h2>
+  <p class="sub">Código enviado por WhatsApp a <b>+54911••••6789</b></p>
+
+  <div class="otp" id="otp" role="group" aria-label="Código">
+    <div class="cell is-active" data-i="0"><span class="caret"></span></div>
+    <div class="cell" data-i="1"></div>
+    <div class="cell" data-i="2"></div>
+    <div class="cell" data-i="3"></div>
+    <div class="cell" data-i="4"></div>
+    <div class="cell" data-i="5"></div>
+  </div>
+
+  <button class="resend" id="resend" type="button">Reenviar en 45s</button>
+  <button class="other" id="other" type="button">Otro medio</button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <img src="assets/toast-icon.svg" alt="">
+    <span id="toast-text">Ingresalo a mano</span>
+  </div>
+
+  <button class="suggest" id="suggest" type="button">
+    <div class="bg"><img src="assets/suggestions.svg" alt=""></div>
+    <span class="t1">Código de WhatsApp · Tocá para autocompletar</span>
+    <span class="t2">482-915</span>
+  </button>
+
+  <div class="kb" id="kb">
+    <div class="bg"><img src="assets/keyboard.svg" alt=""></div>
+    <div class="space"><img src="assets/space.svg" alt=""></div>
+    <div class="caps"><img src="assets/caps.svg" alt=""></div>
+    <button class="del" type="button" data-k="del" aria-label="Borrar"><img src="assets/delete.svg" alt=""></button>
+    <button class="ret" type="button" data-k="ok" aria-label="Confirmar"><img src="assets/return.svg" alt=""></button>
+
+    <div class="letters" aria-hidden="true">
+      <span style="left:calc(50% - 157.5px);top:calc(50% - 64px)">q</span>
+      <span style="left:calc(50% - 122.5px);top:calc(50% - 64px)">w</span>
+      <span style="left:calc(50% - 87.5px);top:calc(50% - 64px)">e</span>
+      <span style="left:calc(50% - 52.5px);top:calc(50% - 64px)">r</span>
+      <span style="left:calc(50% - 17.5px);top:calc(50% - 64px)">t</span>
+      <span style="left:calc(50% + 17.5px);top:calc(50% - 64px)">y</span>
+      <span style="left:calc(50% + 52.5px);top:calc(50% - 64px)">u</span>
+      <span style="left:calc(50% + 87.5px);top:calc(50% - 64px)">i</span>
+      <span style="left:calc(50% + 122.5px);top:calc(50% - 64px)">o</span>
+      <span style="left:calc(50% + 157.5px);top:calc(50% - 64px)">p</span>
+      <span style="left:calc(50% - 140.5px);top:calc(50% - 13px)">a</span>
+      <span style="left:calc(50% - 105.5px);top:calc(50% - 13px)">s</span>
+      <span style="left:calc(50% - 70.5px);top:calc(50% - 13px)">d</span>
+      <span style="left:calc(50% - 35.5px);top:calc(50% - 13px)">f</span>
+      <span style="left:calc(50% - 0.5px);top:calc(50% - 13px)">g</span>
+      <span style="left:calc(50% + 34.5px);top:calc(50% - 13px)">h</span>
+      <span style="left:calc(50% + 69.5px);top:calc(50% - 13px)">j</span>
+      <span style="left:calc(50% + 104.5px);top:calc(50% - 13px)">k</span>
+      <span style="left:calc(50% + 139.5px);top:calc(50% - 13px)">l</span>
+      <span style="left:calc(50% - 105.5px);top:calc(50% + 39px)">z</span>
+      <span style="left:calc(50% - 70.5px);top:calc(50% + 39px)">x</span>
+      <span style="left:calc(50% - 35.5px);top:calc(50% + 39px)">c</span>
+      <span style="left:calc(50% - 0.5px);top:calc(50% + 39px)">v</span>
+      <span style="left:calc(50% + 34.5px);top:calc(50% + 39px)">b</span>
+      <span style="left:calc(50% + 69.5px);top:calc(50% + 39px)">n</span>
+      <span style="left:calc(50% + 104.5px);top:calc(50% + 39px)">m</span>
+    </div>
+
+    <div class="nums" id="nums">
+      <button type="button" data-k="1" style="left:calc(50% - 159.5px - 11px)">1</button>
+      <button type="button" data-k="2" style="left:calc(50% - 126.5px - 11px)">2</button>
+      <button type="button" data-k="3" style="left:calc(50% - 91.5px - 11px)">3</button>
+      <button type="button" data-k="4" style="left:calc(50% - 55.5px - 11px)">4</button>
+      <button type="button" data-k="5" style="left:calc(50% - 21.5px - 11px)">5</button>
+      <button type="button" data-k="6" style="left:calc(50% + 14.5px - 11px)">6</button>
+      <button type="button" data-k="7" style="left:calc(50% + 48.5px - 11px)">7</button>
+      <button type="button" data-k="8" style="left:calc(50% + 83.5px - 11px)">8</button>
+      <button type="button" data-k="9" style="left:calc(50% + 118.5px - 11px)">9</button>
+      <button type="button" data-k="0" style="left:calc(50% + 153.5px - 11px)">0</button>
+    </div>
+
+    <div class="meta q123">?123</div>
+    <div class="meta comma">,</div>
+    <div class="meta dot">.</div>
+  </div>
+
+  <div class="home"><img src="assets/nav-bar.svg" alt=""></div>
+</div>
+
+<p class="tip">正确码 <code>482915</code> · 点键盘数字/实体键盘输入 · WhatsApp 条可自动填充 · 输错会 toast + 变红抖动后清空</p>
+
+<script>
+const CORRECT = "482915";
+const cells = [...document.querySelectorAll(".cell")];
+const otpEl = document.getElementById("otp");
+const toastEl = document.getElementById("toast");
+const toastText = document.getElementById("toast-text");
+const resendBtn = document.getElementById("resend");
+
+let digits = [];
+let busy = false;
+let left = 45;
+let toastTimer = null;
+
+function showToast(msg) {
+  toastText.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+}
+
+function render() {
+  cells.forEach((cell, i) => {
+    const v = digits[i];
+    const active = !busy && i === Math.min(digits.length, 5) && digits.length < 6;
+    cell.classList.toggle("is-active", active || (!busy && digits.length === 0 && i === 0));
+    if (digits.length > 0) {
+      cell.classList.toggle("is-active", !busy && i === digits.length && digits.length < 6);
+    }
+    if (v == null) {
+      cell.innerHTML = cell.classList.contains("is-active") ? '<span class="caret"></span>' : "";
+    } else {
+      cell.textContent = v;
+    }
+  });
+}
+
+function clearError() {
+  otpEl.classList.remove("is-error", "is-shake");
+}
+
+function onError() {
+  busy = true;
+  otpEl.classList.add("is-error", "is-shake");
+  showToast("Ingresalo a mano");
+  setTimeout(() => {
+    digits = [];
+    busy = false;
+    clearError();
+    render();
+  }, 420);
+}
+
+function onSuccess() {
+  busy = true;
+  showToast("Verificado");
+  setTimeout(() => { busy = false; }, 400);
+}
+
+function submitIfReady() {
+  if (digits.length < 6 || busy) return;
+  if (digits.join("") === CORRECT) onSuccess();
+  else onError();
+}
+
+function pushDigit(d) {
+  if (busy || digits.length >= 6) return;
+  clearError();
+  digits.push(String(d));
+  render();
+  if (digits.length === 6) setTimeout(submitIfReady, 60);
+}
+
+function backspace() {
+  if (busy) return;
+  clearError();
+  digits.pop();
+  render();
+}
+
+document.getElementById("kb").addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-k]");
+  if (!btn) return;
+  const k = btn.dataset.k;
+  if (k === "del") backspace();
+  else if (k === "ok") submitIfReady();
+  else pushDigit(k);
+});
+
+document.getElementById("suggest").addEventListener("click", () => {
+  if (busy) return;
+  digits = CORRECT.split("");
+  clearError();
+  render();
+  setTimeout(submitIfReady, 60);
+});
+
+document.getElementById("other").addEventListener("click", () => showToast("Otro medio"));
+
+function tickResend() {
+  if (left > 0) {
+    resendBtn.textContent = `Reenviar en ${left}s`;
+    resendBtn.classList.remove("ready");
+    left -= 1;
+  } else {
+    resendBtn.textContent = "Reenviar código";
+    resendBtn.classList.add("ready");
+  }
+}
+tickResend();
+setInterval(() => { if (left >= 0) tickResend(); }, 1000);
+resendBtn.addEventListener("click", () => {
+  if (!resendBtn.classList.contains("ready")) return;
+  left = 45;
+  tickResend();
+  showToast("Código reenviado");
+  digits = [];
+  clearError();
+  render();
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.key >= "0" && e.key <= "9") { e.preventDefault(); pushDigit(e.key); }
+  if (e.key === "Backspace") { e.preventDefault(); backspace(); }
+  if (e.key === "Enter") submitIfReady();
+});
+
+render();
+</script>
+</body>
+</html>

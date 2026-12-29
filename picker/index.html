@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Completá tus datos</title>
+<style>
+@font-face {
+  font-family: "XCharter";
+  src: url("assets/XCharter-Roman.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "XCharter";
+  src: url("assets/XCharter-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #d8dbe3; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 12px 40px;
+  font-family: "XCharter", serif;
+  font-weight: 400;
+  color: #000;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+.phone {
+  position: relative;
+  width: 360px;
+  height: 800px;
+  background: #eee;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.status {
+  position: relative;
+  height: 30px;
+  background: #eee;
+}
+.status .tri {
+  position: absolute;
+  left: 248px;
+  top: 10.7px;
+  width: 10.53px;
+  height: 8.86px;
+  transform: scaleY(-1);
+}
+.status .dot {
+  position: absolute;
+  left: 264px;
+  top: 10px;
+  width: 9.6px;
+  height: 9.6px;
+  border-radius: 50%;
+  background: #000;
+}
+.status .batt {
+  position: absolute;
+  left: 281.3px;
+  top: 10px;
+  width: 21.1px;
+  height: 9.6px;
+  box-sizing: border-box;
+  border: 1px solid #000;
+  border-radius: 2.9px;
+}
+.status .batt i {
+  position: absolute;
+  left: 1.9px;
+  top: 1px;
+  width: 12.5px;
+  height: 5.8px;
+  border-radius: 1.4px;
+  background: #000;
+}
+.status span {
+  position: absolute;
+  left: 308px;
+  top: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 14px;
+}
+.nav {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.nav .back {
+  position: absolute;
+  left: 16px;
+  width: 28px;
+  height: 28px;
+}
+.nav h1 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.hero {
+  position: relative;
+  height: 62px;
+  margin: 12px 16px 0;
+}
+.meta {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+.meta span { font-size: 16px; line-height: 22px; color: #2eafff; }
+.bar {
+  position: absolute;
+  left: 0;
+  top: 37px;
+  width: 261px;
+  height: 10px;
+  margin: 0;
+  border-radius: 41px;
+  background: #cacaca;
+}
+.bar i {
+  display: block;
+  width: 245px;
+  height: 10px;
+  border-radius: 27px;
+  background: #2eafff;
+}
+.bar i::after {
+  content: "";
+  position: absolute;
+  left: 236px;
+  top: -2px;
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #2eafff;
+  border: 2px solid #fff;
+  z-index: 2;
+}
+.wallet {
+  position: absolute;
+  left: 270px;
+  top: 0;
+  width: 51px;
+  height: 51px;
+  display: block;
+}
+.card {
+  margin: 8px 16px 0;
+  padding: 15px 16px 16px;
+  background: #fafafa;
+  border-radius: 12px;
+}
+.card .name {
+  display: block;
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: left;
+}
+.card .name:first-child { margin-top: 0; }
+.row {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 9px 42px 9px 16px;
+  border: 0.5px solid #cacaca;
+  border-radius: 12px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+.row span {
+  width: 238px;
+  flex: 0 0 238px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #9a9a9a;
+  text-align: left;
+}
+.row.filled span { color: #000; font-weight: 700; }
+.row svg {
+  position: absolute;
+  right: 22.5px;
+  top: 14px;
+  width: 6px;
+  height: 10.5px;
+}
+.miss {
+  display: none;
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+  color: #ff645f;
+  text-align: left;
+}
+.miss.show { display: block; }
+.go {
+  display: block;
+  width: 328px;
+  height: 52px;
+  margin: 32px 16px 0;
+  border-radius: 26px;
+  background: linear-gradient(#a4a7af, #62626a);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+.go.ready { background: #2eafff; color: #000; }
+.sys {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 360px;
+  height: 48px;
+  background: #fafafa;
+  z-index: 8;
+}
+.sys img { position: absolute; display: block; }
+.sys .back { left: 71.5px; top: 15.5px; width: 14px; height: 15.6px; }
+.sys .home { left: 171.5px; top: 16px; width: 16px; height: 16px; }
+.sys .recent { left: 272.5px; top: 16px; width: 16px; height: 16px; }
+
+.mask {
+  position: absolute;
+  left: 0; top: 0;
+  width: 360px;
+  height: 752px;
+  background: #000000cc;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s linear;
+  z-index: 5;
+}
+.mask.show { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: absolute;
+  left: 0;
+  top: 280px;
+  width: 360px;
+  height: 472px;
+  background: #eee;
+  border-radius: 24px 24px 0 0;
+  z-index: 7;
+  transform: translate3d(0, calc(100% + 80px), 0);
+  transition: transform .28s cubic-bezier(.22, .9, .28, 1);
+  overflow: hidden;
+}
+.sheet.show { transform: translate3d(0, 0, 0); }
+.iconbtn { position: absolute; z-index: 2; width: 24px; height: 24px; }
+.iconbtn.close { top: 16px; right: 16px; }
+.iconbtn.back { top: 18px; left: 16px; display: none; }
+.sheet.show-back .iconbtn.back { display: block; }
+.viewport { height: 100%; overflow: hidden; }
+.track {
+  height: 100%;
+  display: flex;
+  transform: translate3d(0, 0, 0);
+  transition: transform .48s cubic-bezier(.4, 0, .15, 1);
+  will-change: transform;
+}
+.panel {
+  flex: 0 0 100%;
+  height: 100%;
+  overflow: auto;
+  padding: 56px 16px 16px;
+}
+.panel::-webkit-scrollbar { width: 0; }
+.panel h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+.opt {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  margin: 0 0 12px;
+  border-radius: 12px;
+  border: 1px solid #fff;
+  background: #fafafa;
+  box-shadow: 0 2px 4px #ecececbd;
+  color: #000;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 42px;
+  text-align: center;
+  white-space: nowrap;
+}
+.opt.on { background: #000; border-color: #000; color: #fff; }
+.opt .tick {
+  position: absolute;
+  right: 16px;
+  top: 13px;
+  width: 18px;
+  height: 18px;
+  display: none;
+}
+.opt.on .tick { display: block; }
+.tip {
+  margin-top: 14px;
+  max-width: 360px;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #555;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .track, .sheet, .mask { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="status">
+    <img class="tri" src="assets/status-b.svg" alt="">
+    <i class="dot"></i>
+    <i class="batt"><i></i></i>
+    <span>12:30</span>
+  </div>
+  <header class="nav">
+    <button class="back" type="button" aria-label="Volver">
+      <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#111"/><path d="M16 9.2 11.2 14 16 18.8" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h1>Completá tus datos</h1>
+  </header>
+  <div class="hero">
+    <div>
+      <div class="meta">3/4 · Hasta <span>$3.000.000</span></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <img class="wallet" src="assets/icon-3d.png" alt="">
+  </div>
+  <div class="card">
+    <span class="name">Estudios</span>
+    <button class="row" type="button" data-open="estudios"><span id="f-estudios">Elegí</span><svg viewBox="-0.75 -0.75 6 10.5" aria-hidden="true"><path d="M0 0 L4.5 4.5 L0 9" fill="none" stroke="#666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="miss" id="m-estudios">Falta completar 1 campo</p>
+    <span class="name">Estado civil</span>
+    <button class="row" type="button" data-open="civil"><span id="f-civil">Elegí</span><svg viewBox="-0.75 -0.75 6 10.5" aria-hidden="true"><path d="M0 0 L4.5 4.5 L0 9" fill="none" stroke="#666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="miss" id="m-civil">Falta completar 1 campo</p>
+    <span class="name">Trabajo</span>
+    <button class="row" type="button" data-open="job"><span id="f-job">Elegí</span><svg viewBox="-0.75 -0.75 6 10.5" aria-hidden="true"><path d="M0 0 L4.5 4.5 L0 9" fill="none" stroke="#666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="miss" id="m-job">Falta completar 1 campo</p>
+    <span class="name">Ingresos</span>
+    <button class="row" type="button" data-open="ingreso"><span id="f-ingreso">Elegí</span><svg viewBox="-0.75 -0.75 6 10.5" aria-hidden="true"><path d="M0 0 L4.5 4.5 L0 9" fill="none" stroke="#666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="miss" id="m-ingreso">Falta completar 1 campo</p>
+  </div>
+  <button class="go" id="go" type="button">Continuar</button>
+  <div class="sys" aria-hidden="true">
+    <img class="back" src="assets/nav-back.svg" alt="">
+    <img class="home" src="assets/nav-home.svg" alt="">
+    <img class="recent" src="assets/nav-recent.svg" alt="">
+  </div>
+
+  <div class="mask" id="mask"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <button class="iconbtn back" id="back" type="button" aria-label="上一题">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#000"/><path d="M13.6 7.4 9 12l4.6 4.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="iconbtn close" id="close" type="button" aria-label="Cerrar">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#000"/><path d="M8.4 8.4 15.6 15.6M15.6 8.4 8.4 15.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="viewport"><div class="track" id="track"></div></div>
+  </div>
+</div>
+<p class="tip">有工作才进入行业；选「Sin ingresos」会跳过月收入。跳过前面的项去选后面的，关掉后：被跳过的项，以及这次没填完的这一项，都会提示；还没点到的更后面几项不提示。</p>
+
+<script>
+const HAS_JOB = new Set([
+  "Empleado de empresa",
+  "Independiente",
+  "Empleo informal/Asignación/plan social"
+]);
+const JOB_LABEL = {
+  "Empleado de empresa": "Empleado/a",
+  "Independiente": "Independiente",
+  "Jubilado/a o pensionado/a": "Jubilado/a o pensionado/a",
+  "Pensión no contributiva": "Pensión no contributiva",
+  "Pensión": "Pensión",
+  "Empleo informal/Asignación/plan social": "Empleo informal",
+  "Sin trabajo actualmente": "Sin trabajo"
+};
+const COBRO_LABEL = {
+  "Transferencia bancaria": "Transferencia",
+  "Efectivo": "Efectivo",
+  "Billetera virtual": "Billetera virtual",
+  "Mixto": "Mixto",
+  "Sin ingresos": "Sin ingresos"
+};
+const STEPS = {
+  estudios: {
+    title: "Elegí tu nivel de estudios",
+    options: ["Sin estudios formales", "Primario completo", "Secundario completo", "Terciario/técnico", "Universitario", "Posgrado o más"]
+  },
+  civil: {
+    title: "Elegí tu estado civil",
+    options: ["Soltero/a", "Casado/a", "En pareja", "Separado/a", "Divorciado/a", "Viudo/a"]
+  },
+  job: {
+    title: "Elegí tu situación laboral",
+    options: ["Empleado de empresa", "Independiente", "Jubilado/a o pensionado/a", "Pensión no contributiva", "Pensión", "Empleo informal/Asignación/plan social", "Sin trabajo actualmente"]
+  },
+  rubro: {
+    title: "Elegí tu rubro",
+    options: ["Público/Salud/Educación", "Admin./IT/Profesionales", "Comercio/Gastronomía/Servicios", "Industria/Construcción/Agro", "Transporte/Delivery/Seguridad", "Otro"]
+  },
+  cobro: {
+    title: "Elegí tu forma de cobro",
+    options: ["Transferencia bancaria", "Efectivo", "Billetera virtual", "Mixto", "Sin ingresos"]
+  },
+  ingreso: {
+    title: "Elegí tu ingreso mensual",
+    options: ["<$500.000", "$500.000 – 1.000.000", "$ 1.000.000 – 1.500.000", "$1.500.000 – 2.200.000", "$2.200.000 – 4.500.000", ">$4.500.000", "No sé"]
+  }
+};
+
+const mask = document.getElementById("mask");
+const sheet = document.getElementById("sheet");
+const track = document.getElementById("track");
+const go = document.getElementById("go");
+const ORDER = ["estudios", "civil", "job", "rubro", "cobro", "ingreso"];
+const answers = {};
+let path = ["estudios"];
+let index = 0;
+let open = false;
+let lock = false;
+let deferred = [];
+const FORM_ROWS = ["estudios", "civil", "job", "ingreso"];
+let hintRows = [];
+let pendingHints = [];
+let hintAfter = null;
+
+const TICK = '<svg class="tick" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M6.1 9.2 8.1 11.1 12.1 6.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function esc(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+}
+function nextId(id, value) {
+  if (id === "estudios") return "civil";
+  if (id === "civil") return "job";
+  if (id === "job") return HAS_JOB.has(value) ? "rubro" : "cobro";
+  if (id === "rubro") return "cobro";
+  if (id === "cobro") return value === "Sin ingresos" ? null : "ingreso";
+  return null;
+}
+function applies(id) {
+  if (id === "rubro") return Boolean(answers.job && HAS_JOB.has(answers.job));
+  if (id === "ingreso") return Boolean(answers.cobro && answers.cobro !== "Sin ingresos");
+  return Boolean(STEPS[id]);
+}
+function pruneDeferred() {
+  deferred = ORDER.filter((id) => deferred.includes(id) && applies(id) && !answers[id]);
+}
+function rowDone(row) {
+  if (row === "estudios") return Boolean(answers.estudios);
+  if (row === "civil") return Boolean(answers.civil);
+  if (row === "job") return Boolean(answers.job) && (!HAS_JOB.has(answers.job) || Boolean(answers.rubro));
+  if (row === "ingreso") return Boolean(answers.cobro) && (answers.cobro === "Sin ingresos" || Boolean(answers.ingreso));
+  return false;
+}
+function noteSkip(row) {
+  const idx = FORM_ROWS.indexOf(row);
+  const skipped = FORM_ROWS.slice(0, idx).filter((prev) => !rowDone(prev) && !hintRows.includes(prev));
+  if (!skipped.length) return;
+  skipped.forEach((prev) => {
+    if (!pendingHints.includes(prev)) pendingHints.push(prev);
+  });
+  hintAfter = row;
+}
+function syncHints() {
+  if (hintAfter && rowDone(hintAfter)) {
+    pendingHints.forEach((row) => {
+      if (!rowDone(row) && !hintRows.includes(row)) hintRows.push(row);
+    });
+    pendingHints = [];
+    hintAfter = null;
+  }
+  hintRows = hintRows.filter((row) => !rowDone(row));
+  pendingHints = pendingHints.filter((row) => !rowDone(row));
+  FORM_ROWS.forEach((row) => {
+    document.getElementById("m-" + row).classList.toggle("show", hintRows.includes(row));
+  });
+}
+function rowSteps(row) {
+  if (row === "job") return answers.job && HAS_JOB.has(answers.job) ? ["job", "rubro"] : ["job"];
+  if (row === "ingreso") {
+    if (!answers.cobro || answers.cobro === "Sin ingresos") return ["cobro"];
+    return ["cobro", "ingreso"];
+  }
+  return [row];
+}
+function nextToShow(currentId, value) {
+  const immediate = nextId(currentId, value);
+  if (immediate && !answers[immediate]) return immediate;
+  const left = ORDER.filter((id) => applies(id) && !answers[id]);
+  if (left.length && left.every((id) => deferred.includes(id))) return left[0];
+  return null;
+}
+function reduceMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function makePanel(id) {
+  const step = STEPS[id];
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.dataset.id = id;
+  const opts = step.options.map((label) => {
+    const on = answers[id] === label ? " on" : "";
+    return '<button class="opt' + on + '" type="button" data-value="' + esc(label) + '">' + esc(label) + TICK + "</button>";
+  }).join("");
+  panel.innerHTML = "<h2>" + step.title + "</h2>" + opts;
+  return panel;
+}
+function slide(animate) {
+  if (!animate || reduceMotion()) {
+    const prev = track.style.transition;
+    track.style.transition = "none";
+    track.style.transform = "translate3d(" + (-index * 100) + "%,0,0)";
+    track.getBoundingClientRect();
+    track.style.transition = prev;
+  } else {
+    track.style.transform = "translate3d(" + (-index * 100) + "%,0,0)";
+  }
+  sheet.classList.toggle("show-back", index > 0);
+  const old = document.getElementById("sheet-title");
+  if (old) old.removeAttribute("id");
+  const title = track.children[index] && track.children[index].querySelector("h2");
+  if (title) title.id = "sheet-title";
+}
+function ensurePath() {
+  while (track.children.length > path.length) track.lastElementChild.remove();
+  for (let i = 0; i < path.length; i++) {
+    const have = track.children[i];
+    if (!have || have.dataset.id !== path[i]) {
+      while (track.children.length > i) track.lastElementChild.remove();
+      for (let j = i; j < path.length; j++) track.appendChild(makePanel(path[j]));
+      break;
+    }
+  }
+}
+function paintForm() {
+  const job = answers.job ? (JOB_LABEL[answers.job] || answers.job) : "";
+  const trabajo = answers.rubro ? job + " · " + answers.rubro : job;
+  let ingreso = "";
+  if (answers.cobro === "Sin ingresos") ingreso = "Sin ingresos";
+  else if (answers.cobro && answers.ingreso) ingreso = (COBRO_LABEL[answers.cobro] || answers.cobro) + " · " + answers.ingreso.replace(/^\$(\S)/, "$ $1");
+  else if (answers.cobro) ingreso = COBRO_LABEL[answers.cobro] || answers.cobro;
+  const soft = (s) => s.replace(/\//g, "/\u200b");
+  const map = {
+    estudios: answers.estudios || "",
+    civil: answers.civil || "",
+    job: trabajo,
+    ingreso: ingreso
+  };
+  Object.keys(map).forEach((key) => {
+    const el = document.getElementById("f-" + key);
+    const row = el.parentElement;
+    if (map[key]) {
+      el.textContent = soft(map[key]);
+      row.classList.add("filled");
+    } else {
+      el.textContent = "Elegí";
+      row.classList.remove("filled");
+    }
+  });
+  syncHints();
+  const done = answers.estudios && answers.civil && answers.job &&
+    (!HAS_JOB.has(answers.job) || answers.rubro) &&
+    answers.cobro &&
+    (answers.cobro === "Sin ingresos" || answers.ingreso);
+  go.classList.toggle("ready", Boolean(done));
+}
+function setOpen(next) {
+  open = next;
+  mask.classList.toggle("show", open);
+  sheet.classList.toggle("show", open);
+}
+function showStep(id, animate) {
+  deferred = deferred.filter((step) => step !== id);
+  if (!animate) {
+    path = [id];
+    index = 0;
+    track.replaceChildren(makePanel(id));
+    slide(false);
+    setOpen(true);
+    return;
+  }
+  path = path.slice(0, index + 1);
+  path.push(id);
+  while (track.children.length > index + 1) track.lastElementChild.remove();
+  track.appendChild(makePanel(id));
+  index += 1;
+  lock = true;
+  requestAnimationFrame(() => slide(true));
+  setTimeout(() => { lock = false; }, 500);
+}
+function openAt(row) {
+  noteSkip(row);
+  const steps = rowSteps(row);
+  const id = steps.find((step) => !answers[step]) || steps[0];
+  showStep(id, false);
+}
+function markCascadeHints() {
+  if (answers.job && HAS_JOB.has(answers.job) && !answers.rubro && !hintRows.includes("job")) hintRows.push("job");
+  if (answers.cobro && answers.cobro !== "Sin ingresos" && !answers.ingreso && !hintRows.includes("ingreso")) hintRows.push("ingreso");
+}
+function closeSheet() {
+  const id = path[index];
+  if (open && id && !answers[id] && applies(id) && !deferred.includes(id)) deferred.push(id);
+  if (open) {
+    markCascadeHints();
+    if (hintAfter && !rowDone(hintAfter) && !hintRows.includes(hintAfter)) hintRows.push(hintAfter);
+    pendingHints.forEach((row) => {
+      if (!rowDone(row) && !hintRows.includes(row)) hintRows.push(row);
+    });
+    pendingHints = [];
+    hintAfter = null;
+  }
+  pruneDeferred();
+  syncHints();
+  setOpen(false);
+}
+function choose(value) {
+  if (!open || lock) return;
+  const id = path[index];
+  answers[id] = value;
+  deferred = deferred.filter((step) => step !== id);
+  const panel = track.children[index];
+  panel.querySelectorAll(".opt").forEach((btn) => btn.classList.toggle("on", btn.dataset.value === value));
+  if (id === "job" && !HAS_JOB.has(value)) delete answers.rubro;
+  if (id === "cobro" && value === "Sin ingresos") delete answers.ingreso;
+  pruneDeferred();
+  paintForm();
+  const nxt = nextToShow(id, value);
+  if (!nxt) {
+    setOpen(false);
+    return;
+  }
+  showStep(nxt, true);
+}
+
+track.addEventListener("click", (event) => {
+  const opt = event.target.closest(".opt");
+  if (!opt) return;
+  choose(opt.dataset.value);
+});
+track.addEventListener("transitionend", (event) => {
+  if (event.target === track && event.propertyName === "transform") lock = false;
+});
+document.getElementById("back").addEventListener("click", () => {
+  if (lock || index === 0) return;
+  index -= 1;
+  path = path.slice(0, index + 1);
+  lock = true;
+  slide(true);
+  setTimeout(() => { lock = false; }, 500);
+});
+document.getElementById("close").addEventListener("click", () => closeSheet());
+mask.addEventListener("click", () => closeSheet());
+document.querySelectorAll("[data-open]").forEach((btn) => {
+  btn.addEventListener("click", () => openAt(btn.dataset.open));
+});
+
+ensurePath();
+slide(false);
+paintForm();
+setOpen(true);
+</script>
+</body>
+</html>
