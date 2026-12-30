@@ -328,10 +328,12 @@
   .other-toggle {
     margin: 40px 0 0; padding: 0; border: 0; background: transparent;
     display: inline-flex; align-items: center; gap: 8px;
-    color: #0c0c21; font-size: 16px; line-height: 24px; font-weight: 700; cursor: pointer;
+    color: #0c0c21; font-size: 16px; line-height: 24px; font-weight: 400; cursor: pointer;
   }
-  .other-toggle .fold { display: block; transform: rotate(0deg); transition: transform .2s ease; }
-  .other-toggle.open .fold { transform: rotate(180deg); }
+  .other-toggle b { font-weight: 400; }
+  .other-toggle .fold { display: block; }
+  .other-toggle.open { cursor: default; pointer-events: none; }
+  .other-toggle.open .fold { display: none; }
   .other-sub { margin: 8px 0 0; font-size: 14px; line-height: 21px; color: #707082; font-weight: 400; }
   .doc {
     width: 280px; height: 175px;
@@ -939,10 +941,12 @@ function card(id, recommend) {
 document.getElementById("recommend").innerHTML = card("license", true) + card("mynumber", true);
 document.getElementById("moreDocs").innerHTML = card("residence") + card("special-residence") + card("special-permanent");
 document.getElementById("otherToggle").addEventListener("click", () => {
-  const open = document.getElementById("otherToggle").classList.toggle("open");
-  document.getElementById("otherToggle").setAttribute("aria-expanded", open ? "true" : "false");
-  document.getElementById("otherSub").hidden = !open;
-  document.getElementById("moreDocs").hidden = !open;
+  const btn = document.getElementById("otherToggle");
+  if (btn.classList.contains("open")) return;
+  btn.classList.add("open");
+  btn.setAttribute("aria-expanded", "true");
+  document.getElementById("otherSub").hidden = false;
+  document.getElementById("moreDocs").hidden = false;
 });
 document.body.addEventListener("click", (e) => {
   const doc = e.target.closest(".doc");
