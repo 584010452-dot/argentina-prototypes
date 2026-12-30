@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Instacash 会員登録</title>
+<style>
+  :root {
+    --ink: #0c0c21;
+    --teal: #0c5353;
+    --muted: #707082;
+    --ph: #a1a1ac;
+    --line: #e4e4ec;
+    --lime: #e0ff59;
+    --focus: #cdee4e;
+    --danger: #f83a63;
+    --bg: #f3f4f6;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #eceef2; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC", "Noto Sans JP", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font-family: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; }
+  .phone { width: 375px; min-height: 100vh; background: var(--bg); position: relative; }
+
+  .nav {
+    height: 62px; display: flex; align-items: center;
+    padding: 0 16px; background: #fff; gap: 8px;
+  }
+  .logo { width: 100px; height: auto; display: block; }
+  .nav-spacer { flex: 1; }
+  .signup {
+    height: 25px; padding: 0 4px 0 10px; border-radius: 13px;
+    background: var(--lime); color: var(--teal); font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .signup i {
+    width: 16px; height: 16px; border-radius: 50%; background: var(--teal); color: var(--lime);
+    display: grid; place-items: center; font-style: normal; font-size: 9px;
+  }
+  .nav-menu { width: 22px; height: 16px; display: flex; flex-direction: column; justify-content: space-between; margin-left: 8px; }
+  .nav-menu span { display: block; height: 2px; background: var(--ink); border-radius: 1px; }
+
+  .steps {
+    height: 42px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 16px; font-size: 11px;
+  }
+  .step { display: flex; align-items: center; gap: 4px; color: var(--ph); white-space: nowrap; }
+  .step.done { color: var(--teal); }
+  .step.now { color: var(--ink); }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #ccccd4; background: #fff;
+    display: grid; place-items: center; flex: none;
+  }
+  .step.now .dot { border-color: var(--ink); }
+  .step.done .dot { background: var(--teal); border-color: var(--teal); }
+  .step.done .dot::after {
+    content: ""; width: 5px; height: 3px; border-left: 1.4px solid #fff; border-bottom: 1.4px solid #fff;
+    transform: rotate(-45deg) translate(0, -0.5px);
+  }
+  .line { width: 16px; height: 0; border-top: 1.5px dotted #0c0c21; }
+  .line.dash { border-top-color: #ccccd4; }
+
+  .banner {
+    margin: 0 16px 8px; background: var(--danger); color: #fff; border-radius: 8px;
+    display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; font-size: 13px; font-weight: 700; line-height: 1.45;
+  }
+  .banner p { margin: 0; flex: 1; }
+  .banner .warn {
+    width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #fff;
+    display: grid; place-items: center; flex: none; font-size: 12px;
+  }
+  .banner .close { color: #fff; font-size: 18px; line-height: 1; }
+
+  .account {
+    margin: 4px 16px 0; height: 60px; background: #fff; border-radius: 12px;
+    display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 14px;
+  }
+  .stack { margin: 12px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .module { background: #fff; border-radius: 12px; padding: 16px 16px 20px; }
+  .module:has(.pick.open) { position: relative; z-index: 5; }
+  .module h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; line-height: 1.45; }
+
+  .field { margin-top: 16px; }
+  .lbl { display: flex; align-items: center; gap: 4px; min-height: 21px; margin-bottom: 12px; font-size: 14px; line-height: 21px; }
+  .opt { color: var(--muted); font-weight: 400; }
+  .box, .pick-btn {
+    height: 48px; width: 100%; border: 1.5px solid var(--line); border-radius: 10px;
+    background: #fff; padding: 0 16px; font-size: 14px; outline: none;
+  }
+  .box::placeholder { color: var(--ph); }
+  .box:focus, .box.lit, .pick.open .pick-btn, .pick-btn:focus {
+    border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus);
+  }
+  .pick { position: relative; }
+  .pick-btn { display: flex; align-items: center; text-align: left; padding-right: 32px; }
+  .pick-btn .txt { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pick-btn .txt.ph { color: var(--ph); }
+  .chev {
+    width: 8px; height: 8px; border-right: 1.6px solid var(--ink); border-bottom: 1.6px solid var(--ink);
+    transform: rotate(45deg); display: inline-block; flex: none;
+  }
+  .pick-btn .chev { position: absolute; right: 16px; top: 16px; }
+  .dates { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .menu {
+    position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px);
+    background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(12, 12, 33, 0.14);
+    padding: 6px; max-height: 240px; overflow: auto;
+  }
+  .menu.flip { top: auto; bottom: calc(100% + 6px); }
+  .menu-tip { padding: 6px 12px 4px; font-size: 12px; color: var(--muted); }
+  .menu button {
+    width: 100%; min-height: 40px; border-radius: 8px; text-align: left; padding: 8px 12px;
+    font-size: 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .menu button:hover { background: #f4f5f7; }
+  .menu:not(.multi) button[aria-selected="true"] { background: #f4fbd4; }
+  .chk { width: 16px; height: 16px; flex: none; border: 1.5px solid #c8c8d4; border-radius: 3px; background: #fff; display: grid; place-items: center; }
+  .menu.multi button[aria-selected="true"] .chk { background: var(--ink); border-color: var(--ink); }
+  .menu.multi button[aria-selected="true"] .chk:after {
+    content: ""; width: 8px; height: 4px; border-left: 1.6px solid #fff; border-bottom: 1.6px solid #fff;
+    transform: rotate(-45deg) translate(0, -1px);
+  }
+  .hint { margin: 8px 0 0; color: var(--danger); font-size: 12px; line-height: 18px; }
+
+  .docmod { background: transparent; padding: 0; }
+  .docsheet { background: #fff; border-radius: 12px; padding: 24px 16px; }
+  .docsheet h2 { margin: 0 0 12px; font-size: 16px; line-height: 24px; }
+  .notice { background: #f7fde6; border-radius: 8px; padding: 12px 16px 12px 24px; margin: 0; }
+  .notice p {
+    position: relative; margin: 0 0 8px; font-size: 12px; line-height: 18px; color: #3f3f56; font-weight: 400;
+  }
+  .notice p:last-child { margin: 0; }
+  .notice p::before {
+    content: ""; position: absolute; left: -12px; top: 7px; width: 4px; height: 4px; border-radius: 50%; background: #3f3f56;
+  }
+  .env { display: flex; align-items: center; gap: 5px; margin: 24px 0 0; font-size: 14px; line-height: 21px; font-weight: 400; }
+  .pc {
+    width: 26px; height: 20px; border-radius: 3px; background: #111; color: #d6f25c;
+    font-size: 11px; font-weight: 700; display: grid; place-items: center;
+  }
+  .docs { display: grid; grid-template-columns: 150px 150px; column-gap: 11px; row-gap: 16px; margin-top: 16px; }
+  .doc {
+    position: relative; width: 150px; min-height: 200px; padding: 31px 12px 16px; border: 1px solid #e3e3e9;
+    border-radius: 12px; background: #fff; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .doc.selected { border-color: #0c0c21; }
+  .badge { position: absolute; top: 0; right: 0; width: 67px; height: 19px; }
+  .badge .shape { position: absolute; inset: 0; width: 67px; height: 19px; display: block; }
+  .badge .ico { position: absolute; left: 8px; top: 4px; width: 10px; height: 10px; display: block; }
+  .badge em {
+    position: absolute; left: 19px; top: 2px; font-style: normal; font-size: 10px; line-height: 15px;
+    font-weight: 400; color: #0c5353; white-space: nowrap;
+  }
+  .thumb { width: 60px; height: 40px; object-fit: contain; display: block; }
+  .doc b {
+    margin: 10px 0 0; width: 100%;
+    font-size: 14px; line-height: 21px; font-weight: 700; color: #0c5353; text-align: center;
+  }
+  .doc .desc {
+    margin: 8px 0 0; width: 126px;
+    font-size: 12px; line-height: 18px; font-weight: 400; color: #707082; text-align: center;
+  }
+  .other-head { display: flex; align-items: baseline; gap: 8px; margin-top: 24px; }
+  .other-head b { font-size: 14px; line-height: 21px; font-weight: 700; }
+  .other-head span { font-size: 12px; line-height: 18px; color: #707082; font-weight: 400; }
+  .agree { display: flex; gap: 8px; align-items: flex-start; margin-top: 20px; text-align: left; }
+  .box-check { width: 16px; height: 16px; flex: none; margin-top: 1px; border: 1px solid #c8c8c8; border-radius: 2px; background: #fff; }
+  .agree.on .box-check { background: var(--ink); border-color: var(--ink); }
+  .agree.on .box-check::after {
+    content: ""; display: block; width: 8px; height: 4px; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff;
+    transform: translate(3px, 3px) rotate(-45deg);
+  }
+  .agree p { margin: 0; font-size: 12px; line-height: 18px; color: #707082; font-weight: 400; }
+  .qr {
+    width: 100%; height: 56px; margin-top: 20px; border-radius: 30px; background: #ccccd4; color: #fff;
+    font-size: 18px; font-weight: 400;
+  }
+  .qr.is-on { background: #0c0c21; }
+
+  .foot { background: #111; color: #d7d7dc; padding: 28px 32px 40px; }
+  .foot-top { display: flex; align-items: center; justify-content: space-between; }
+  .foot .logo { filter: invert(1); }
+  .start {
+    height: 25px; padding: 0 8px 0 10px; border-radius: 13px; background: var(--lime); color: var(--teal);
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .foot h3 { margin: 28px 0 12px; font-size: 16px; color: #fff; }
+  .foot a { display: block; color: #d7d7dc; text-decoration: none; font-size: 13px; line-height: 1.4; margin: 0 0 12px; }
+  .foot p { margin: 0 0 8px; font-size: 12px; line-height: 1.6; color: #bdbdc6; }
+  .foot hr { border: 0; border-top: 1px solid #2a2a2a; margin: 16px 0; }
+
+  .toast {
+    position: absolute; left: 50%; top: 72px; transform: translateX(-50%); max-width: 320px;
+    padding: 12px 16px; border-radius: 12px; background: #000000cc; color: #fff; font-size: 13px;
+    line-height: 1.4; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  .mask { position: fixed; inset: 0; background: #0000008c; display: none; z-index: 30; }
+  .mask.show { display: block; }
+  .modal {
+    position: fixed; left: 50%; top: 120px; transform: translateX(-50%); width: 343px; background: #fff;
+    border-radius: 16px; padding: 20px 16px 16px; text-align: center; display: none; z-index: 31;
+  }
+  .modal.show { display: block; }
+  .modal h2 { margin: 8px 0 12px; font-size: 16px; }
+  .modal img { width: 160px; height: 160px; }
+  .modal p { font-size: 12px; line-height: 1.5; color: #444; }
+  .modal button.back { width: 100%; height: 44px; border-radius: 22px; background: var(--ink); color: #fff; font-weight: 700; }
+  .x { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; color: #111; font-size: 20px; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="toast" id="toast"></div>
+  <header class="nav">
+    <img class="logo" src="./assets/logo.svg" alt="Instacash">
+    <span class="nav-spacer"></span>
+    <button class="signup" type="button">新規登録 <i>↗</i></button>
+    <button class="nav-menu" type="button" aria-label="メニュー"><span></span><span></span><span></span></button>
+  </header>
+
+  <div class="steps">
+    <div class="step done"><span class="dot"></span>仮登録</div>
+    <i class="line"></i>
+    <div class="step now"><span class="dot"></span>アカウント登録</div>
+    <i class="line dash"></i>
+    <div class="step"><span class="dot"></span>本人確認書類提出</div>
+  </div>
+
+  <div class="banner" id="banner" hidden>
+    <span class="warn">!</span>
+    <p>身份认证与信息填写不匹配，请修改信息或重新提交认证</p>
+    <button class="close" type="button" id="bannerClose" aria-label="閉じる">×</button>
+  </div>
+
+  <div class="account">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="16" fill="#E0FF59"/><path d="M15.8 6.5c2.59 0 4.69 2.06 4.69 4.61 0 2.54-2.1 4.6-4.69 4.6s-4.68-2.06-4.68-4.6C11.12 8.56 13.22 6.5 15.8 6.5zm-1.76 10.75h3.9c3.34 0 6.05 2.66 6.05 5.95v.38c0 1.3-2.71 1.35-6.05 1.35h-3.9C10.71 24.93 8 24.92 8 23.58v-.38c0-3.29 2.71-5.95 6.04-5.95z" fill="#0C5353"/></svg>
+    <span>xukejp@yahoo.co.jp</span>
+  </div>
+
+  <main class="stack">
+    <section class="module" data-module="1">
+      <h2>あなたの個人情報を入力してください</h2>
+        <div class="field"><div class="lbl">氏名（姓名）</div><input class="box lit" data-k="name" value="入力された内容" autocomplete="off"></div>
+        <div class="field"><div class="lbl">フリガナ</div><input class="box" data-k="kana" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">性別</div><div class="pick" data-select="gender" data-ph="请选择"></div></div>
+        <div class="field"><div class="lbl">生年月日</div><div class="dates">
+          <div class="pick" data-select="year" data-ph="YYYY"></div>
+          <div class="pick" data-select="month" data-ph="MM"></div>
+          <div class="pick" data-select="day" data-ph="DD"></div>
+        </div></div>
+        <div class="field"><div class="lbl">郵便番号（ハイフン除く７桁の半角数字）</div><input class="box" data-k="zip" data-filter="digit" data-max="7" inputmode="numeric" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">住所（都道府県・市区町村・丁目）</div><input class="box" data-k="addr1" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">住所（番地号）</div><input class="box" data-k="addr2" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">住所（建物）</div><input class="box" data-k="addr3" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">固定電話 / 携帯電話</div><input class="box" data-k="phone" data-filter="digit" data-max="11" inputmode="numeric" placeholder="请输入" autocomplete="off"></div>
+    </section>
+
+    <section class="module" data-module="2" hidden>
+      <h2>本人名義の銀行口座情報を入力してください。</h2>
+        <div class="field"><div class="lbl">銀行名</div><input class="box" data-k="bank" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">支店名</div><input class="box" data-k="branch" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">口座種類</div><div class="pick" data-select="accountType" data-ph="请选择"></div></div>
+        <div class="field"><div class="lbl">口座番号</div><input class="box" data-k="accountNo" data-filter="digit" data-max="8" inputmode="numeric" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">口座名義人</div><input class="box" data-k="holder" placeholder="请输入" autocomplete="off"></div>
+    </section>
+
+    <section class="module" data-module="3" hidden>
+      <h2>下記項目全てにご回答お願いいたします</h2>
+        <div class="field"><div class="lbl">口座種類</div><div class="pick" data-select="product" data-ph="请选择"></div></div>
+        <div class="field"><div class="lbl">投資経験（年数）</div><div class="pick" data-select="experience" data-ph="请选择"></div></div>
+        <div class="field"><div class="lbl">金融資産（万円）<span class="opt">(任意)</span></div><input class="box" data-k="assets" data-filter="digit" data-max="6" inputmode="numeric" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">職業等</div><div class="pick" data-select="job" data-ph="请选择"></div></div>
+        <div class="field"><div class="lbl">年収（万円）</div><input class="box" data-k="income" data-filter="digit" data-max="6" inputmode="numeric" placeholder="请输入" autocomplete="off"></div>
+        <div class="field"><div class="lbl">投資方針※（複数可）<span class="opt">(任意)</span></div><div class="pick" data-select="policy" data-multi="1" data-ph="请选择"></div></div>
+        <div class="field"><div class="lbl">投資目的（複数可）<span class="opt">(任意)</span></div><div class="pick" data-select="purpose" data-multi="1" data-ph="请选择"></div></div>
+        <div class="field"><div class="lbl">証券口座<span class="opt">(任意)</span></div><div class="pick" data-select="securities" data-ph="请选择"></div></div>
+        <div class="field">
+          <div class="lbl">元本毀損で生活に支障<span class="opt">(任意)</span></div>
+          <div class="pick" data-select="principal" data-ph="请选择"></div>
+          <p class="hint">「はい」を選択したお客様にはご録できません。</p>
+        </div>
+    </section>
+
+    <section class="module docmod" data-module="4" hidden>
+      <div class="docsheet">
+        <h2>本人確認書類を選択してください</h2>
+        <div class="notice">
+          <p>本人確認にはICチップ読み取りに対応したスマートフォンが必要です。類を選択するとQRコードが表示されます。手続き中はPC画面を閉じずにお待ちください。。</p>
+          <p>お手元にある有効期限内の本人確認書類を選択してください。画像やコピーではなく、本人確認書類の原本をご用意ください。</p>
+          <p>✅ iOS 16以上<br>✅ 开启NFC<br>✅ Safari/Chrome普通模式</p>
+        </div>
+        <div class="env"><span class="pc">PC</span>現在の環境で手順が少ない書類</div>
+        <div class="docs" id="recommend"></div>
+        <div class="other-head"><b>その他の利用できる書類</b><span>LIQUID eKYCアプリ</span></div>
+        <div class="docs" id="otherDocs"></div>
+      </div>
+      <button class="agree" id="agree" type="button" role="checkbox" aria-checked="false">
+        <i class="box-check"></i>
+        <p>本人確認に関するご案内およびプライバシーポリシーを確認し、本人確認類のICチップ情報と顔写真を利用した本人確認に同意します。</p>
+      </button>
+      <button class="qr" id="qr" type="button">QRコードを表示する</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-top">
+      <img class="logo" src="./assets/logo.svg" alt="Instacash">
+      <button class="start" type="button">取引を始める <i>↗</i></button>
+    </div>
+    <h3>サービス</h3>
+    <a href="#">ホーム</a><a href="#">ファンド一覧</a><a href="#">会社概要</a><a href="#">お問い合わせ</a>
+    <h3>会社情報</h3>
+    <a href="#">会社概要</a>
+    <h3>Document Disclosure</h3>
+    <a href="#">インスタキャッシュ株.pdf</a>
+    <a href="#">インスタキャ式会社.pdf</a>
+    <a href="#">インスタキャッシュ株式会.pdf</a>
+    <a href="#">インスタュ株式会社.pdf</a>
+    <a href="#">インスタキャッシュ株式会社.pdf</a>
+    <h3>Contact Us</h3>
+    <p>インスタキャッシュ株式会社<br>東京都渋谷区渋谷1-3-9　624室</p>
+    <p>お客様相談室：03-6778-8580</p>
+    <p>受付時間：平日9:30～17:30</p>
+    <hr>
+    <p>第二種金融商品取引業：関東財務局（金商）第○○号<br>一般社団法人　第二種金融商品取引業協会　加入</p>
+  </footer>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="modal" id="modal" aria-hidden="true">
+  <button class="x" id="close" type="button" aria-label="閉じる">×</button>
+  <h2 id="qrTitle">「本人確認書類」</h2>
+  <img src="./assets/qrcode.png" alt="QRコード">
+  <p>ICチップの読み取りに対応したスマートフォンでQRコードを読み取ってください。本人確認が完了するまでこの画面を閉じずにお待ちください。</p>
+  <button class="back" id="back" type="button">書類選択に戻る</button>
+</div>
+
+<script>
+const OPTIONS = {
+  gender: ["男性", "女性"],
+  accountType: ["普通", "当座"],
+  product: ["国内株式", "国内債券", "外国株式", "外国債券", "投資信託・ETF", "金融先物・オプション", "ファンド", "外国為替証拠金取引", "仮想通貨"],
+  experience: ["１～３", "3 ～ 5", "５以上"],
+  job: ["会社員", "公務員", "自営業者", "年金生活者", "パート・アルバイト"],
+  policy: ["短期売買", "短中期投資", "長期投資", "資産分散投資", "預貯金以上の利回り志向"],
+  purpose: ["余剰資金の運用", "資産分散投資", "資産有用体験及び学習"],
+  securities: ["有", "無"],
+  principal: ["はい", "いいえ"]
+};
+const DOCS = {
+  license: "運転免許証",
+  mynumber: "マイナンバーカード",
+  residence: "在留カード",
+  "special-residence": "特定在留カード",
+  "special-permanent": "特定特別永住者証明書"
+};
+const state = {
+  name: "入力された内容", kana: "", gender: "", year: "", month: "", day: "",
+  zip: "", addr1: "", addr2: "", addr3: "", phone: "",
+  bank: "", branch: "", accountType: "", accountNo: "", holder: "",
+  product: "", experience: "", assets: "", job: "", income: "",
+  policy: [], purpose: [], securities: "", principal: "",
+  doc: "", consent: false, qrOpen: false
+};
+const done = { m1: false, m2: false, m3: false };
+
+function years() { const list = []; for (let y = 2006; y >= 1926; y--) list.push(String(y)); return list; }
+function months() { return Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0")); }
+function days() {
+  const y = Number(state.year) || 2000;
+  const m = Number(state.month) || 1;
+  return Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => String(i + 1).padStart(2, "0"));
+}
+function optionsFor(name) {
+  if (name === "year") return years();
+  if (name === "month") return months();
+  if (name === "day") return days();
+  return OPTIONS[name];
+}
+function filled(v) { return String(v || "").trim().length > 0; }
+function syncInputs() {
+  document.querySelectorAll("[data-k]").forEach((input) => { state[input.dataset.k] = input.value.trim(); });
+}
+function valid1() {
+  return filled(state.name) && filled(state.kana) && state.gender && state.year && state.month && state.day
+    && filled(state.zip) && filled(state.addr1) && filled(state.addr2) && filled(state.addr3) && filled(state.phone);
+}
+function valid2() {
+  return filled(state.bank) && filled(state.branch) && state.accountType && filled(state.accountNo) && filled(state.holder);
+}
+function valid3() {
+  return state.product && state.experience && state.job && filled(state.income);
+}
+function firstGap() {
+  const checks = [
+    [filled(state.name), '[data-k="name"]'],
+    [filled(state.kana), '[data-k="kana"]'],
+    [!!state.gender, '[data-select="gender"]'],
+    [!!(state.year && state.month && state.day), '[data-select="year"]'],
+    [filled(state.zip), '[data-k="zip"]'],
+    [filled(state.addr1), '[data-k="addr1"]'],
+    [filled(state.addr2), '[data-k="addr2"]'],
+    [filled(state.addr3), '[data-k="addr3"]'],
+    [filled(state.phone), '[data-k="phone"]'],
+    [filled(state.bank), '[data-k="bank"]'],
+    [filled(state.branch), '[data-k="branch"]'],
+    [!!state.accountType, '[data-select="accountType"]'],
+    [filled(state.accountNo), '[data-k="accountNo"]'],
+    [filled(state.holder), '[data-k="holder"]'],
+    [!!state.product, '[data-select="product"]'],
+    [!!state.experience, '[data-select="experience"]'],
+    [!!state.job, '[data-select="job"]'],
+    [filled(state.income), '[data-k="income"]'],
+    [state.principal !== "はい", '[data-select="principal"]'],
+    [!!state.doc, "#recommend"],
+    [!!state.consent, "#agree"]
+  ];
+  const hit = checks.find((item) => !item[0]);
+  return hit ? document.querySelector(hit[1]) : null;
+}
+
+const modules = [...document.querySelectorAll(".module")];
+function reveal(index) {
+  const mod = modules[index];
+  if (!mod || !mod.hidden) return;
+  mod.hidden = false;
+  mod.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function locate(el) {
+  if (!el) return;
+  window.setTimeout(() => {
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    const focusable = el.matches("input,button") ? el : el.querySelector("input, .pick-btn");
+    if (focusable) focusable.focus();
+  }, 60);
+}
+function evaluate() {
+  syncInputs();
+  if (valid1() && !done.m1) { done.m1 = true; reveal(1); }
+  if (valid2() && !done.m2) { done.m2 = true; reveal(2); }
+  if (valid3() && !done.m3) { done.m3 = true; reveal(3); }
+  document.getElementById("qr").classList.toggle("is-on", !firstGap());
+  const banner = document.getElementById("banner");
+  if (state.principal === "はい") {
+    if (banner.dataset.for !== "hai") { banner.hidden = false; banner.dataset.for = "hai"; }
+  } else {
+    banner.hidden = true;
+    delete banner.dataset.for;
+  }
+}
+
+function closeMenus() {
+  document.querySelectorAll(".pick.open").forEach((pick) => {
+    pick.classList.remove("open");
+    const menu = pick.querySelector(".menu");
+    menu.hidden = true;
+    menu.classList.remove("flip");
+  });
+}
+function paintPick(pick) {
+  const value = state[pick.dataset.select];
+  const text = Array.isArray(value) ? value.join("、") : value;
+  const span = pick.querySelector(".txt");
+  if (text) { span.textContent = text; span.classList.remove("ph"); }
+  else { span.textContent = pick.dataset.ph || ""; span.classList.toggle("ph", true); }
+}
+function syncMenu(pick) {
+  const value = state[pick.dataset.select];
+  pick.querySelectorAll(".menu button").forEach((btn) => {
+    const on = Array.isArray(value) ? value.includes(btn.dataset.value) : value === btn.dataset.value;
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
+function placeMenu(pick) {
+  const menu = pick.querySelector(".menu");
+  menu.classList.remove("flip");
+  if (window.innerHeight - pick.getBoundingClientRect().bottom < menu.offsetHeight + 12) menu.classList.add("flip");
+}
+function buildPicks() {
+  document.querySelectorAll("[data-select]").forEach((pick) => {
+    const name = pick.dataset.select;
+    const multi = pick.dataset.multi === "1";
+    pick.innerHTML = '<button type="button" class="pick-btn"><span class="txt ph">' + (pick.dataset.ph || "") + '</span><i class="chev"></i></button><div class="menu" hidden></div>';
+    const menu = pick.querySelector(".menu");
+    if (multi) menu.classList.add("multi");
+    const fill = () => {
+      menu.innerHTML = (multi ? '<div class="menu-tip">複数選択可</div>' : "") + optionsFor(name).map((opt) =>
+        '<button type="button" data-value="' + opt + '">' + (multi ? '<i class="chk"></i>' : "") + "<span>" + opt + "</span></button>"
+      ).join("");
+    };
+    fill();
+    pick.querySelector(".pick-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      closeMenus();
+      if (!willOpen) return;
+      if (name === "day") fill();
+      menu.hidden = false;
+      pick.classList.add("open");
+      syncMenu(pick);
+      placeMenu(pick);
+    });
+    menu.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const value = btn.dataset.value;
+      if (multi) {
+        const arr = state[name];
+        const i = arr.indexOf(value);
+        if (i >= 0) arr.splice(i, 1); else arr.push(value);
+      } else {
+        state[name] = value;
+        if (name === "year" || name === "month") {
+          if (state.day && !days().includes(state.day)) state.day = "";
+          paintPick(document.querySelector('[data-select="day"]'));
+        }
+        menu.hidden = true;
+        pick.classList.remove("open");
+      }
+      paintPick(pick);
+      syncMenu(pick);
+      evaluate();
+    });
+  });
+}
+
+const ASSET = "./assets/";
+const RECOMMEND = [
+  ["license", "運転免許証", "id1.png", "日本国内で発行された、有効期限内の運転免許証をご用意ください。"],
+  ["mynumber", "マイナンバーカード", "id2.png", "顔写真付きの有効なマイナンバーカードをご用意ください。"]
+];
+const OTHERS = [
+  ["residence", "在留カード", "id3.png", "通常のカードはこちら。第2世代にも対応し、カードの種類は自動で判別されます。"],
+  ["special-residence", "特定在留カード", "id4.png", "マイナンバーカードと一体化された在留カードをお持ちの方はこちら。"],
+  ["special-permanent", "特定特別永住者証明書", "id5.png", "マイナンバーカードと一体化された特別永住者証明書をお持ちの方はこちら。"]
+];
+function card(item, recommend) {
+  const btn = document.createElement("button");
+  btn.className = "doc";
+  btn.type = "button";
+  btn.dataset.doc = item[0];
+  btn.innerHTML = (recommend
+    ? '<span class="badge"><img class="shape" alt="" src="./assets/badge-shape.svg"><img class="ico" alt="" src="./assets/badge-ico.svg"><em>おすすめ</em></span>'
+    : "") +
+    '<img class="thumb" alt="" src="' + ASSET + item[2] + '"><b>' + item[1] + '</b><span class="desc">' + item[3] + "</span>";
+  btn.addEventListener("click", () => {
+    state.doc = item[0];
+    document.querySelectorAll(".doc").forEach((el) => el.classList.toggle("selected", el.dataset.doc === state.doc));
+    document.getElementById("qrTitle").textContent = "「" + DOCS[state.doc] + "」";
+    evaluate();
+  });
+  return btn;
+}
+function paintDocs(root, list, recommend) {
+  root.replaceChildren();
+  list.forEach((item) => root.appendChild(card(item, recommend)));
+}
+
+function closeQr() {
+  state.qrOpen = false;
+  document.getElementById("mask").classList.remove("show");
+  document.getElementById("modal").classList.remove("show");
+}
+function openQr() {
+  syncInputs();
+  const gap = firstGap();
+  if (gap) { locate(gap); return; }
+  state.qrOpen = true;
+  document.getElementById("mask").classList.add("show");
+  document.getElementById("modal").classList.add("show");
+}
+
+document.querySelectorAll("[data-k]").forEach((input) => {
+  input.addEventListener("input", () => {
+    if (input.dataset.filter === "digit") input.value = input.value.replace(/\D/g, "").slice(0, Number(input.dataset.max || 20));
+    const nameInput = document.querySelector('[data-k="name"]');
+    if (document.activeElement !== nameInput) nameInput.classList.remove("lit");
+    evaluate();
+  });
+  input.addEventListener("focus", () => input.classList.add("lit"));
+  input.addEventListener("blur", () => input.classList.remove("lit"));
+});
+document.querySelector('[data-k="name"]').addEventListener("focus", function () {
+  if (this.value === "入力された内容") this.select();
+});
+document.getElementById("agree").addEventListener("click", () => {
+  state.consent = !state.consent;
+  document.getElementById("agree").classList.toggle("on", state.consent);
+  document.getElementById("agree").setAttribute("aria-checked", state.consent ? "true" : "false");
+  evaluate();
+});
+document.getElementById("qr").addEventListener("click", openQr);
+document.getElementById("close").addEventListener("click", closeQr);
+document.getElementById("back").addEventListener("click", closeQr);
+document.getElementById("mask").addEventListener("click", closeQr);
+document.getElementById("bannerClose").addEventListener("click", () => {
+  const banner = document.getElementById("banner");
+  banner.hidden = true;
+  banner.dataset.for = "hai";
+});
+document.addEventListener("click", (e) => { if (!e.target.closest(".pick")) closeMenus(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMenus(); closeQr(); } });
+
+paintDocs(document.getElementById("recommend"), RECOMMEND, true);
+paintDocs(document.getElementById("otherDocs"), OTHERS, false);
+buildPicks();
+evaluate();
+</script>
+</body>
+</html>
