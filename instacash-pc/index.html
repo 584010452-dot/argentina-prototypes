@@ -325,9 +325,14 @@
     display: grid; place-items: center;
   }
   .docs { display: flex; flex-wrap: wrap; gap: 24px; }
-  .other-head { margin: 28px 0 16px; }
-  .other-head b { display: block; font-size: 16px; line-height: 24px; font-weight: 700; }
-  .other-head span { display: block; margin-top: 4px; font-size: 14px; line-height: 21px; color: #707082; font-weight: 400; }
+  .other-toggle {
+    margin: 40px 0 0; padding: 0; border: 0; background: transparent;
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #0c0c21; font-size: 16px; line-height: 24px; font-weight: 700; cursor: pointer;
+  }
+  .other-toggle .fold { display: block; transform: rotate(0deg); transition: transform .2s ease; }
+  .other-toggle.open .fold { transform: rotate(180deg); }
+  .other-sub { margin: 8px 0 0; font-size: 14px; line-height: 21px; color: #707082; font-weight: 400; }
   .doc {
     width: 280px; height: 175px;
     border: 0;
@@ -389,23 +394,18 @@
     font-weight: 400;
     line-height: 21px;
   }
-  .more {
-    margin: 28px 0 0;
-    border: 0; background: transparent; padding: 0;
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 16px;
-  }
-  .more .chev { transform: rotate(-45deg); margin-top: 2px; }
-  .more.open .chev { transform: rotate(45deg); margin-top: -2px; }
-  #moreDocs { margin-top: 20px; }
+  #moreDocs { margin-top: 24px; }
 
   .cta { margin-top: 36px; }
   .primary {
     width: 400px; height: 56px; max-width: 100%;
     border: 0; border-radius: 30px;
-    background: #ccccd4; color: #fff; font-size: 16px; font-weight: 400;
+    background: #ccccd4; color: #fff; font-size: 16px; font-weight: 400; line-height: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
-  .primary.is-on { background: var(--ink); color: #fff; }
+  .primary .sub { font-size: 12px; line-height: 18px; font-weight: 400; }
+  .primary.is-on { background: #0c5353; color: #fff; }
+  .primary.is-on.is-app { background: #0c0c21; }
   .consent {
     margin-top: 12px;
     max-width: 420px;
@@ -644,10 +644,14 @@
       </div>
       <div class="env"><span class="pc">PC</span>現在の環境で手順が少ない書類</div>
       <div class="docs" id="recommend"></div>
-      <div class="other-head"><b>その他の利用できる書類</b><span>LIQUID eKYCアプリ</span></div>
-      <div class="docs" id="moreDocs"></div>
+      <button class="other-toggle" type="button" id="otherToggle" aria-expanded="false">
+        <b>その他の利用できる書類</b>
+        <svg class="fold" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" fill="none" stroke="#0C0C21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="other-sub" id="otherSub" hidden>LIQUID eKYCアプリ</p>
+      <div class="docs" id="moreDocs" hidden></div>
       <div class="cta">
-        <button class="primary" type="button" id="qrBtn">QRコードを表示する</button>
+        <button class="primary" type="button" id="qrBtn"><span id="qrMain">QRコードを表示する</span><span class="sub" id="qrSub" hidden>LIQUID eKYCアプリを利用</span></button>
         <label class="consent">
           <input type="checkbox" id="consent">
           <span>本人確認に関するご案内およびプライバシーポリシーを確認し、本人確認類のICチップ情報と顔写真を利用した本人確認に同意します。</span>
@@ -882,7 +886,12 @@ function evaluate() {
   if (valid1() && !done.m1) { done.m1 = true; reveal(1); }
   if (valid2() && !done.m2) { done.m2 = true; reveal(2); }
   if (valid3() && !done.m3) { done.m3 = true; reveal(3); }
-  document.getElementById("qrBtn").classList.toggle("is-on", !firstGap());
+  const qrBtn = document.getElementById("qrBtn");
+  const otherDoc = state.doc && state.doc !== "license" && state.doc !== "mynumber";
+  qrBtn.classList.toggle("is-app", !!otherDoc);
+  document.getElementById("qrMain").textContent = otherDoc ? "スマホで提出(eKYC)" : "QRコードを表示する";
+  document.getElementById("qrSub").hidden = !otherDoc;
+  qrBtn.classList.toggle("is-on", !firstGap());
   const banner = document.getElementById("banner");
   if (state.principal === "はい") {
     if (banner.dataset.for !== "hai") {
@@ -929,6 +938,12 @@ function card(id, recommend) {
 }
 document.getElementById("recommend").innerHTML = card("license", true) + card("mynumber", true);
 document.getElementById("moreDocs").innerHTML = card("residence") + card("special-residence") + card("special-permanent");
+document.getElementById("otherToggle").addEventListener("click", () => {
+  const open = document.getElementById("otherToggle").classList.toggle("open");
+  document.getElementById("otherToggle").setAttribute("aria-expanded", open ? "true" : "false");
+  document.getElementById("otherSub").hidden = !open;
+  document.getElementById("moreDocs").hidden = !open;
+});
 document.body.addEventListener("click", (e) => {
   const doc = e.target.closest(".doc");
   if (!doc) return;

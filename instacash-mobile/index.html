@@ -172,9 +172,14 @@
     margin: 4px 0 0; width: auto;
     font-size: 12px; line-height: 18px; font-weight: 400; color: #707082; text-align: left;
   }
-  .other-head { display: flex; align-items: baseline; gap: 8px; margin-top: 24px; }
-  .other-head b { font-size: 14px; line-height: 21px; font-weight: 700; }
-  .other-head span { font-size: 12px; line-height: 18px; color: #707082; font-weight: 400; }
+  .other-toggle {
+    margin-top: 24px; padding: 0; border: 0; background: transparent;
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #0c0c21; font-size: 14px; line-height: 21px; font-weight: 700;
+  }
+  .other-toggle .fold { display: block; transition: transform .2s ease; }
+  .other-toggle.open .fold { transform: rotate(180deg); }
+  .other-sub { margin: 4px 0 0; font-size: 12px; line-height: 18px; color: #707082; font-weight: 400; }
   .agree { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; text-align: left; }
   .box-check { width: 16px; height: 16px; flex: none; margin-top: 1px; border: 1px solid #c8c8c8; border-radius: 2px; background: #fff; }
   .agree.on .box-check { background: var(--ink); border-color: var(--ink); }
@@ -185,9 +190,12 @@
   .agree p { margin: 0; font-size: 12px; line-height: 18px; color: #707082; font-weight: 400; }
   .qr {
     width: 100%; height: 56px; margin-top: 40px; border-radius: 30px; background: #ccccd4; color: #fff;
-    font-size: 18px; font-weight: 400;
+    font-size: 18px; font-weight: 400; line-height: 27px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
-  .qr.is-on { background: #0c0c21; }
+  .qr .sub { font-size: 12px; line-height: 18px; font-weight: 400; }
+  .qr.is-on { background: #0c5353; }
+  .qr.is-on.is-app { background: #0c0c21; }
 
   .foot { background: #111; color: #d7d7dc; padding: 28px 32px 40px; }
   .foot-top { display: flex; align-items: center; justify-content: space-between; }
@@ -304,10 +312,14 @@
         </div>
         <div class="env"><span class="pc">PC</span>現在の環境で手順が少ない書類</div>
         <div class="docs" id="recommend"></div>
-        <div class="other-head"><b>その他の利用できる書類</b><span>LIQUID eKYCアプリ</span></div>
-        <div class="docs" id="otherDocs"></div>
+        <button class="other-toggle" type="button" id="otherToggle" aria-expanded="false">
+          <b>その他の利用できる書類</b>
+          <svg class="fold" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" fill="none" stroke="#0C0C21" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="other-sub" id="otherSub" hidden>LIQUID eKYCアプリ</p>
+        <div class="docs" id="otherDocs" hidden></div>
       </div>
-      <button class="qr" id="qr" type="button">QRコードを表示する</button>
+      <button class="qr" id="qr" type="button"><span id="qrMain">QRコードを表示する</span><span class="sub" id="qrSub" hidden>LIQUID eKYCアプリを利用</span></button>
       <button class="agree" id="agree" type="button" role="checkbox" aria-checked="false">
         <i class="box-check"></i>
         <p>本人確認に関するご案内およびプライバシーポリシーを確認し、本人確認類のICチップ情報と顔写真を利用した本人確認に同意します。</p>
@@ -363,7 +375,7 @@ const OPTIONS = {
 const DOCS = {
   license: "運転免許証",
   mynumber: "マイナンバーカード",
-  residence: "在留カード",
+  residence: "在留カード・特別永住者証明書",
   "special-residence": "特定在留カード",
   "special-permanent": "特定特別永住者証明書"
 };
@@ -456,7 +468,12 @@ function evaluate() {
   if (valid1() && !done.m1) { done.m1 = true; reveal(1); }
   if (valid2() && !done.m2) { done.m2 = true; reveal(2); }
   if (valid3() && !done.m3) { done.m3 = true; reveal(3); }
-  document.getElementById("qr").classList.toggle("is-on", !firstGap());
+  const qrBtn = document.getElementById("qr");
+  const otherDoc = state.doc && state.doc !== "license" && state.doc !== "mynumber";
+  qrBtn.classList.toggle("is-app", !!otherDoc);
+  document.getElementById("qrMain").textContent = otherDoc ? "スマホで提出(eKYC)" : "QRコードを表示する";
+  document.getElementById("qrSub").hidden = !otherDoc;
+  qrBtn.classList.toggle("is-on", !firstGap());
   const banner = document.getElementById("banner");
   if (state.principal === "はい") {
     if (banner.dataset.for !== "hai") { banner.hidden = false; banner.dataset.for = "hai"; }
@@ -620,6 +637,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeMen
 
 paintDocs(document.getElementById("recommend"), RECOMMEND, true);
 paintDocs(document.getElementById("otherDocs"), OTHERS, false);
+document.getElementById("otherToggle").addEventListener("click", () => {
+  const open = document.getElementById("otherToggle").classList.toggle("open");
+  document.getElementById("otherToggle").setAttribute("aria-expanded", open ? "true" : "false");
+  document.getElementById("otherSub").hidden = !open;
+  document.getElementById("otherDocs").hidden = !open;
+});
 buildPicks();
 evaluate();
 </script>
