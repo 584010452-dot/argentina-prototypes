@@ -151,7 +151,7 @@
   .module.open .module-head { height: auto; padding: 40px 60px 0; }
   .tog { position: relative; width: 16px; height: 16px; display: block; }
   .module.open .tog { display: none; }
-  .module-head { cursor: default; }
+  .module:not(.open) .module-head { cursor: pointer; }
   .tog:before, .tog:after {
     content: "";
     position: absolute;
@@ -627,51 +627,7 @@
       </div>
     </div></div></div></div>
   </section>
-
-  <section class="module" data-module="4" hidden>
-    <button class="module-head" type="button">
-      <span>本人確認書類を選択してください</span>
-      <i class="tog"></i>
-    </button>
-    <div class="module-body"><div class="clip"><div class="clip-in"><div class="auth">
-      <div class="notice">
-        <p>本人確認にはICチップ読み取りに対応したスマートフォンが必要です。類を選択するとQRコードが表示されます。手続き中はPC画面を閉じずにお待ちください。。</p>
-        <p>お手元にある有効期限内の本人確認書類を選択してください。画像やコピーではなく、本人確認書類の原本をご用意ください。</p>
-        <p>使用支持NFC且iOS版本在16以上的苹果手机Safari可免安装进行</p>
-        <div class="checks">
-          <span>✅ iOS 16以上</span>
-          <span>✅ 开启NFC</span>
-          <span>✅ Safari/Chrome普通模式</span>
-        </div>
-      </div>
-      <div class="env"><span class="pc">PC</span>現在の環境で手順が少ない書類</div>
-      <div class="docs" id="recommend"></div>
-      <button class="other-toggle" type="button" id="otherToggle" aria-expanded="false">
-        <b>その他の利用できる書類</b>
-        <svg class="fold" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" fill="none" stroke="#0C0C21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <p class="other-sub" id="otherSub" hidden>LIQUID eKYCアプリ</p>
-      <div class="docs" id="moreDocs" hidden></div>
-      <div class="cta">
-        <button class="primary" type="button" id="qrBtn"><span id="qrMain">QRコードを表示する</span><span class="sub" id="qrSub" hidden>LIQUID eKYCアプリを利用</span></button>
-        <label class="consent">
-          <input type="checkbox" id="consent">
-          <span>本人確認に関するご案内およびプライバシーポリシーを確認し、本人確認類のICチップ情報と顔写真を利用した本人確認に同意します。</span>
-        </label>
-      </div>
-    </div></div></div></div>
-  </section>
 </main>
-
-<div class="mask" id="mask" hidden>
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
-    <button class="x" type="button" id="closeQr" aria-label="閉じる">×</button>
-    <h3 id="qrTitle">QRコードを表示する</h3>
-    <div class="qr" id="qr"></div>
-    <p class="qr-doc" id="qrDoc"></p>
-    <p>スマートフォンで読み取り、本人確認を続けてください。手続き中はPC画面を閉じずにお待ちください。</p>
-  </div>
-</div>
 
 <script>
 const OPTIONS = {
@@ -881,19 +837,14 @@ modules.forEach((mod) => {
   if (mod.classList.contains("open")) {
     if (clip) clip.removeAttribute("inert");
   } else if (clip) clip.setAttribute("inert", "");
+  const head = mod.querySelector(".module-head");
+  if (head) head.addEventListener("click", () => reveal(modules.indexOf(mod)));
 });
 
 function evaluate() {
   syncInputs();
   if (valid1() && !done.m1) { done.m1 = true; reveal(1); }
   if (valid2() && !done.m2) { done.m2 = true; reveal(2); }
-  if (valid3() && !done.m3) { done.m3 = true; reveal(3); }
-  const qrBtn = document.getElementById("qrBtn");
-  const otherDoc = state.doc && state.doc !== "license" && state.doc !== "mynumber";
-  qrBtn.classList.toggle("is-app", !!otherDoc);
-  document.getElementById("qrMain").textContent = otherDoc ? "スマホで提出(eKYC)" : "QRコードを表示する";
-  document.getElementById("qrSub").hidden = !otherDoc;
-  qrBtn.classList.toggle("is-on", !firstGap());
   const banner = document.getElementById("banner");
   if (state.principal === "はい") {
     if (banner.dataset.for !== "hai") {
@@ -925,90 +876,17 @@ document.querySelector('[data-k="name"]').addEventListener("focus", function () 
   if (this.value === "入力された内容") this.select();
 });
 
-const DOCS = {
-  license: ["運転免許証", "日本国内で発行された有効なもの", "id1.png"],
-  mynumber: ["マイナンバーカード", "顔写真付きで有効なもの。", "id2.png"],
-  residence: ["在留カード・特別永住者証明書", "日本国内で発行された有効なもの", "id3.png"],
-  "special-residence": ["特定在留カード", "顔写真付きで有効なもの。", "id4.png"],
-  "special-permanent": ["特定特別永住者証明書", "顔写真付きで有効なもの。", "id5.png"]
-};
-function card(id, recommend) {
-  const item = DOCS[id];
-  return '<button type="button" class="doc" data-doc="' + id + '">' +
-    (recommend ? '<span class="badge"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M12.0489 5.8065H8.83292C10.079 1.2039 7.97418 0.96875 7.97418 0.96875C7.08182 0.96875 7.26704 1.67427 7.19967 1.79182C7.19967 4.0427 4.80879 5.8065 4.80879 5.8065V12.1897C4.80879 12.8195 5.66743 13.0463 6.00421 13.0463H10.8366C11.2913 13.0463 11.6616 11.8536 11.6616 11.8536C12.8572 7.78865 12.8572 6.57924 12.8572 6.57924C12.8572 5.73936 12.0489 5.8065 12.0489 5.8065ZM3.48907 5.80858H1.56328C1.16546 5.80858 1.15918 6.19917 1.15918 6.19917L1.557 12.6369C1.557 13.0463 1.96738 13.0463 1.96738 13.0463H3.63429C3.98156 13.0463 3.97842 12.7755 3.97842 12.7755V6.29676C3.97842 5.8023 3.48907 5.80858 3.48907 5.80858Z" fill="#0C5353"/></svg><em>おすすめ</em></span>' : "") +
-    '<img class="thumb" alt="" src="./assets/' + item[2] + '"><b>' + item[0] + '</b><span class="desc">' + item[1] + '</span></button>';
-}
-document.getElementById("recommend").innerHTML = card("license", true) + card("mynumber", true);
-document.getElementById("moreDocs").innerHTML = card("residence") + card("special-residence") + card("special-permanent");
-document.getElementById("otherToggle").addEventListener("click", () => {
-  const btn = document.getElementById("otherToggle");
-  if (btn.classList.contains("open")) return;
-  btn.classList.add("open");
-  btn.setAttribute("aria-expanded", "true");
-  document.getElementById("otherSub").hidden = false;
-  document.getElementById("moreDocs").hidden = false;
-});
-document.body.addEventListener("click", (e) => {
-  const doc = e.target.closest(".doc");
-  if (!doc) return;
-  state.doc = doc.dataset.doc;
-  document.querySelectorAll(".doc").forEach((el) => el.classList.toggle("selected", el.dataset.doc === state.doc));
-  evaluate();
-});
-document.getElementById("consent").addEventListener("change", (e) => {
-  state.consent = e.target.checked;
-  evaluate();
-});
-document.getElementById("qrBtn").addEventListener("click", () => {
-  syncInputs();
-  const gap = firstGap();
-  if (gap) {
-    locate(gap);
-    return;
-  }
-  document.getElementById("qr").innerHTML = qrSvg();
-  document.getElementById("qrDoc").textContent = DOCS[state.doc][0];
-  document.getElementById("mask").hidden = false;
-});
-document.getElementById("closeQr").addEventListener("click", () => {
-  document.getElementById("mask").hidden = true;
-});
-document.getElementById("mask").addEventListener("click", (e) => {
-  if (e.target.id === "mask") document.getElementById("mask").hidden = true;
-});
 document.getElementById("bannerClose").addEventListener("click", () => {
   const banner = document.getElementById("banner");
   banner.hidden = true;
   banner.dataset.for = "hai";
 });
 
-function qrSvg() {
-  const cells = [];
-  const on = (x, y) => {
-    const finder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
-    if (finder) {
-      const lx = x > 13 ? x - 14 : x;
-      const ly = y > 13 ? y - 14 : y;
-      return lx === 0 || ly === 0 || lx === 6 || ly === 6 || (lx > 1 && lx < 5 && ly > 1 && ly < 5);
-    }
-    return ((x * 13 + y * 7 + (state.doc || "").length) % 5) > 2;
-  };
-  for (let y = 0; y < 21; y++) {
-    for (let x = 0; x < 21; x++) {
-      if (on(x, y)) cells.push('<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#0c0c21"/>');
-    }
-  }
-  return '<svg viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg">' + cells.join("") + "</svg>";
-}
-
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".pick")) closeMenus();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    closeMenus();
-    document.getElementById("mask").hidden = true;
-  }
+  if (e.key === "Escape") closeMenus();
 });
 
 buildPicks();
