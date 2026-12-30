@@ -60,7 +60,8 @@
     background: var(--bg);
   }
   .steps {
-    height: 63px;
+    height: 24px;
+    margin-top: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -110,7 +111,7 @@
 
   .pin-account {
     width: 1120px;
-    margin: 36px auto 0;
+    margin: 40px auto 0;
   }
   .wrap {
     width: 1120px;
@@ -160,12 +161,8 @@
   .module.open .tog:before { transform: translate(-50%, -50%) rotate(45deg); }
   .module.open .tog:after { transform: translate(-50%, -50%) rotate(45deg); }
 
-  .module-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows .28s ease;
-  }
-  .module.open .module-body { grid-template-rows: 1fr; }
+  .module-body { display: none; }
+  .module.open .module-body { display: block; }
   .module.open:has(.pick.open) { position: relative; z-index: 4; }
   .clip { overflow: hidden; min-height: 0; }
   .module.open .clip { overflow: visible; }
