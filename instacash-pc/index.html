@@ -637,7 +637,7 @@
       <div class="notice">
         <p>本人確認にはICチップ読み取りに対応したスマートフォンが必要です。類を選択するとQRコードが表示されます。手続き中はPC画面を閉じずにお待ちください。。</p>
         <p>お手元にある有効期限内の本人確認書類を選択してください。画像やコピーではなく、本人確認書類の原本をご用意ください。</p>
-        <p>使用支持NFC且iOS版本在16以上的苹果手机Safari可免安装进行</p>
+        <p>NFC対応かつiOS 16以上のiPhoneのSafariをご利用いただければ、インストール不要でご利用いただけます。</p>
         <div class="checks">
           <span>✅ iOS 16以上</span>
           <span>✅ 开启NFC</span>
@@ -650,10 +650,10 @@
         <b>その他の利用できる書類</b>
         <svg class="fold" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5L8 10.5L12 6.5" fill="none" stroke="#0C0C21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <p class="other-sub" id="otherSub" hidden>LIQUID eKYCアプリ</p>
+      <p class="other-sub" id="otherSub" hidden>LIQUID eKYCアプリを利用</p>
       <div class="docs" id="moreDocs" hidden></div>
       <div class="cta">
-        <button class="primary" type="button" id="qrBtn"><span id="qrMain">QRコードを表示する</span><span class="sub" id="qrSub" hidden>LIQUID eKYCアプリを利用</span></button>
+        <button class="primary" type="button" id="qrBtn"><span id="qrMain">スマホで提出(eKYC)</span><span class="sub" id="qrSub">LIQUID eKYCアプリを利用</span></button>
         <label class="consent">
           <input type="checkbox" id="consent">
           <span>本人確認に関するご案内およびプライバシーポリシーを確認し、本人確認類のICチップ情報と顔写真を利用した本人確認に同意します。</span>
@@ -893,8 +893,6 @@ function evaluate() {
   const qrBtn = document.getElementById("qrBtn");
   const otherDoc = state.doc && state.doc !== "license" && state.doc !== "mynumber";
   qrBtn.classList.toggle("is-app", !!otherDoc);
-  document.getElementById("qrMain").textContent = otherDoc ? "スマホで提出(eKYC)" : "QRコードを表示する";
-  document.getElementById("qrSub").hidden = !otherDoc;
   qrBtn.classList.toggle("is-on", !firstGap());
   const banner = document.getElementById("banner");
   if (state.principal === "はい") {

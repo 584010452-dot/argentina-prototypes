@@ -192,7 +192,7 @@
   .agree p { margin: 0; font-size: 12px; line-height: 18px; color: #707082; font-weight: 400; }
   .qr {
     width: 100%; height: 56px; margin-top: 40px; border-radius: 30px; background: #ccccd4; color: #fff;
-    font-size: 18px; font-weight: 400; line-height: 27px;
+    font-size: 16px; font-weight: 400; line-height: 24px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
   .qr .sub { font-size: 12px; line-height: 18px; font-weight: 400; }
@@ -308,9 +308,9 @@
       <div class="docsheet">
         <h2>本人確認書類を選択してください</h2>
         <div class="notice">
-          <p>本人確認にはICチップ読み取りに対応したスマートフォンが必要です。類を選択するとQRコードが表示されます。手続き中はPC画面を閉じずにお待ちください。。</p>
-          <p>お手元にある有効期限内の本人確認書類を選択してください。画像やコピーではなく、本人確認書類の原本をご用意ください。</p>
-          <p>使用支持NFC且iOS版本在16以上的苹果手机Safari可免安装进行<br>✅ iOS 16以上<br>✅ 开启NFC<br>✅ Safari/Chrome普通模式</p>
+          <p>書類選択後、スマートフォンでQRコードを読み取ってください。手続き中はPC画面を閉じないでください。</p>
+          <p>有効期限内の本人確認書類の原本が必要です（画像・コピー不可）。</p>
+          <p>NFC対応かつiOS 16以上のiPhoneのSafariをご利用いただければ、インストール不要でご利用いただけます。<br>✅ iOS 16以上<br>✅ 开启NFC<br>✅ Safari/Chrome普通模式</p>
         </div>
         <div class="env"><span class="pc">PC</span>現在の環境で手順が少ない書類</div>
         <div class="docs" id="recommend"></div>
@@ -318,10 +318,10 @@
           <b>その他の利用できる書類</b>
           <svg class="fold" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5" fill="none" stroke="#0C0C21" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <p class="other-sub" id="otherSub" hidden>LIQUID eKYCアプリ</p>
+        <p class="other-sub" id="otherSub" hidden>LIQUID eKYCアプリを利用</p>
         <div class="docs" id="otherDocs" hidden></div>
       </div>
-      <button class="qr" id="qr" type="button"><span id="qrMain">QRコードを表示する</span><span class="sub" id="qrSub" hidden>LIQUID eKYCアプリを利用</span></button>
+      <button class="qr" id="qr" type="button"><span id="qrMain">スマホで提出(eKYC)</span><span class="sub" id="qrSub">LIQUID eKYCアプリを利用</span></button>
       <button class="agree" id="agree" type="button" role="checkbox" aria-checked="false">
         <i class="box-check"></i>
         <p>本人確認に関するご案内およびプライバシーポリシーを確認し、本人確認類のICチップ情報と顔写真を利用した本人確認に同意します。</p>
@@ -477,8 +477,6 @@ function evaluate() {
   const qrBtn = document.getElementById("qr");
   const otherDoc = state.doc && state.doc !== "license" && state.doc !== "mynumber";
   qrBtn.classList.toggle("is-app", !!otherDoc);
-  document.getElementById("qrMain").textContent = otherDoc ? "スマホで提出(eKYC)" : "QRコードを表示する";
-  document.getElementById("qrSub").hidden = !otherDoc;
   qrBtn.classList.toggle("is-on", !firstGap());
   const banner = document.getElementById("banner");
   if (state.principal === "はい") {
