@@ -415,8 +415,12 @@ function valid1() {
 function valid2() {
   return filled(state.bank) && filled(state.branch) && state.accountType && filled(state.accountNo) && filled(state.holder);
 }
+function picked(value) {
+  return Array.isArray(value) ? value.length > 0 : !!value;
+}
 function valid3() {
-  return state.product && state.experience && state.job && filled(state.income);
+  return picked(state.product) && picked(state.experience) && picked(state.job) && filled(state.income)
+    && picked(state.policy) && picked(state.purpose) && picked(state.securities) && picked(state.principal);
 }
 function firstGap() {
   const checks = [
